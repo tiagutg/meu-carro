@@ -271,7 +271,7 @@ details.more[open] summary svg{transform:rotate(180deg)}.mi{padding:0 18px 18px}
 <style>
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
 .ov[hidden]{display:none}
-.dlg{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:20px;max-height:88vh;overflow:auto;animation:up .22s ease}
+.dlg{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:20px 20px 0;max-height:88vh;max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));overflow:auto;-webkit-overflow-scrolling:touch;animation:up .22s ease}
 @keyframes up{from{transform:translateY(24px);opacity:0}}
 @media(min-width:600px){.ov{align-items:center}}
 .dlg h2{font-size:19px;margin-bottom:14px}
@@ -292,7 +292,7 @@ details.more[open] summary svg{transform:rotate(180deg)}.mi{padding:0 18px 18px}
 .kd b{display:block;font-size:15px}.kd small{color:var(--mf);font-size:13px}
 .note{font-size:13px;color:var(--mf);margin:0 0 12px}
 .err{color:var(--de);font-size:14px;margin:0 0 8px;min-height:1em}
-.dF{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.dF .sp{flex:1}
+.dF{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;margin-top:4px;border-top:1px solid var(--bd)}.dF .sp{flex:1}
 .acts6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ab{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);cursor:pointer;text-align:left}
 .ab b{font-size:15px}.ab small{color:var(--mf);font-size:13px;line-height:1.35}
@@ -484,7 +484,7 @@ function render(){
   const unpaid=c.bills.filter(b=>!c.m.paid[b.id]).sort((a,b)=>((status(a,c.m,K)||{o:5}).o-(status(b,c.m,K)||{o:5}).o)||byDue(a,b));
   $('billsMini').innerHTML=!c.bills.length?empty('cal','Nenhuma conta neste mês','Parcela, seguro, IPVA e licenciamento aparecem aqui.','addBill','Adicionar conta'):unpaid.length?unpaid.map(b=>billRow(b,c,'pay')).join(''):empty('check','Tudo pago neste mês',`${c.bills.length} ${c.bills.length===1?'conta':'contas'}, total de ${brl(c.billTot)}.`);
   // gas
-  $('gasCard').innerHTML=c.gas.length?`<div class="crow"><span>Total no mês</span><b>${brl(gt)}</b></div><div class="sub">Para que</div>${[['trabalho','var(--mf)'],['uber','var(--fg)'],['lazer','color-mix(in srgb,var(--fg) 45%,transparent)']].map(([u,col])=>hbRow(USE[u],c.use[u]||0,gt,col)).join('')}<div class="sub">Quem pagou</div>${hbRow('Você',tot(c.gas.filter(x=>x.who==='eu')),gt,'var(--fg)')}${hbRow(P,tot(c.gas.filter(x=>x.who==='ela')),gt,'var(--mf)')}`
+  $('gasCard').innerHTML=c.gas.length?`<div class="crow"><span>Total no mês</span><b>${brl(gt)}</b></div><div class="sub">Para que</div>${[['trabalho','var(--mf)'],['uber','var(--fg)'],['lazer','color-mix(in srgb,var(--fg) 45%,transparent)']].map(([u,col])=>hbRow(USE[u],c.use[u]||0,gt,col)).join('')}<div class="sub">Quem pagou</div>${hbRow('Você',tot(c.gas.filter(x=>x.who==='eu')),gt,'var(--fg)')}${hbRow(P,tot(c.gas.filter(x=>x.who==='ela')),gt,'var(--mf)')}<div class="sub">Abastecimentos <span class="muted small" style="font-weight:400">(toque para editar ou excluir)</span></div>${[...c.gas].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>logRow(Object.assign({t:'log'},x))).join('')}`
     :empty('fuel','Nenhum abastecimento neste mês',`Lance sempre que você ou ${esc(P)} colocarem gasolina.`,'addGas','Abastecer');
   $('pfCard').innerHTML=`<div class="hd"><h2>Abastecimentos de ${esc(P)}</h2></div><p class="small muted" style="margin:0 0 12px">${esc(P)} preenche um formulário no celular e te manda pelo WhatsApp. Você copia a mensagem e cola aqui.</p><div class="two"><button type="button" class="btn" data-act="pfLink">Enviar link</button><button type="button" class="btn p" data-act="paste">Colar mensagem</button></div>`;
   const ks=kmStats();
