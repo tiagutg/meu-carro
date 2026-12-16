@@ -671,12 +671,24 @@ function fromMC(d){
   const ks=Object.keys(d.months).sort();if(ks[0]&&ks[0]<S.created)S.created=ks[0];
   return{nb:bills.length,nl,nu};
 }
+const looksLikeFileName=t=>!/[{}]/.test(t)&&/\.(json|txt)\s*$/i.test(t);
+function readAnyBackup(t){
+  t=t.trim();if(!t)return{err:'Escolha o arquivo ou cole o texto do backup.'};
+  if(looksLikeFileName(t))return{err:'Você colou só o nome do arquivo. Toque em Escolher arquivo e selecione o backup.'};
+  let d;try{d=JSON.parse(t)}catch(e){return{err:'Esse texto não é um backup válido.'}}
+  if(d&&Array.isArray(d.bills))return{car:migrate(d)};
+  if(d&&Array.isArray(d.fixed))return{mc:d};
+  return{err:'Esse texto não é um backup válido.'};
+}
 function importMC(){
   open('Trazer dados do Minhas Contas',`<p class="note">No Minhas Contas, abra o menu, toque em Backup e restaurar e depois em Copiar texto. Volte aqui e cole. Vêm as contas do carro, os abastecimentos, as manutenções, os ganhos do Uber e as pendências. Nada é apagado no Minhas Contas.</p>
    <button type="button" class="btn w" data-act="pasteClip" style="margin-bottom:12px">Colar da área de transferência</button>
-   <label class="f"><span>Backup do Minhas Contas</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>`,
-  ()=>{let d;try{d=JSON.parse(fv('imp').value.trim())}catch(e){return fail('Esse texto não é um backup do Minhas Contas.')}
-    const r=fromMC(d);if(!r)return fail('Esse texto não é um backup do Minhas Contas.');S.onboarded=true;
+   <label class="f"><span>Ou escolha o arquivo de backup</span><input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
+   <label class="f"><span>Backup</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>
+   <p class="note">Também aceita um backup do próprio Meu Carro.</p>`,
+  ()=>{const b=readAnyBackup(fv('imp').value);if(b.err)return fail(b.err);
+    if(b.car){b.car.onboarded=true;S=b.car;return 'Backup do Meu Carro restaurado'}
+    const r=fromMC(b.mc);if(!r)return fail('Esse texto não é um backup válido.');S.onboarded=true;
     return `Trazidos: ${r.nb} ${r.nb===1?'conta':'contas'}, ${r.nl} ${r.nl===1?'gasto':'gastos'} e ${r.nu} ${r.nu===1?'ganho':'ganhos'} do Uber`},null,null,'Trazer');
 }
 function mcCopy(t){
@@ -756,11 +768,12 @@ function backup(){
   open('Backup e restaurar',`<p class="note">Seus dados ficam só neste aparelho. Guarde um backup de vez em quando, e sempre antes de trocar de celular.</p>
    <div class="two" style="margin-bottom:16px"><button type="button" class="btn" data-act="dlBackup">Salvar arquivo</button><button type="button" class="btn" data-act="copy">Copiar texto</button></div>
    <textarea readonly id="bOut" hidden>${esc(JSON.stringify(S))}</textarea>
-   <label class="f"><span>Restaurar de um arquivo</span><input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
+   <label class="f"><span>Restaurar: escolha o arquivo de backup</span><input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
    <label class="f"><span>Ou cole o texto do backup</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>
    <p class="note">Restaurar substitui todos os dados atuais.</p>`,
-  ()=>{const t=fv('imp').value.trim();if(!t)return fail('Escolha um arquivo ou cole o texto do backup.');let d;try{d=migrate(JSON.parse(t))}catch(e){d=null}
-    if(!d)return fail('Esse backup não é do Meu Carro. Para trazer do Minhas Contas, use a opção no menu.');d.onboarded=true;S=d;return 'Backup restaurado'},null,null,'Restaurar');
+  ()=>{const b=readAnyBackup(fv('imp').value);if(b.err)return fail(b.err);
+    if(b.mc){const r=fromMC(b.mc);S.onboarded=true;return `Trazidos do Minhas Contas: ${r.nb} contas, ${r.nl} gastos e ${r.nu} ganhos do Uber`}
+    b.car.onboarded=true;S=b.car;return 'Backup restaurado'},null,null,'Restaurar');
 }
 function help(){
   open('Como usar',`<div class="help">
