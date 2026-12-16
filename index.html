@@ -105,6 +105,10 @@ h2{font-size:17px;font-weight:600;margin:0}
 .lg2{display:flex;gap:14px;font-size:12.5px;color:var(--mf);margin-bottom:6px}.lg2 span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--k)}
 .wk{width:100%;border-collapse:collapse;font-size:14px}.wk th{font-size:12.5px;font-weight:500;color:var(--mf);text-align:right;padding:4px 2px}.wk th:first-child,.wk td:first-child{text-align:left}
 .wk td{padding:8px 2px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}.wk tr.best td{font-weight:700}
+.run{border:2px solid var(--fg)}
+.run .r1{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ok)}.run .r1 i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.run .el{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px}
 .shift{padding:12px 2px;border-bottom:1px solid var(--bd);cursor:pointer}.shift:last-child{border-bottom:0}
 .shift .s1{display:flex;justify-content:space-between;gap:10px;font-size:16px}.shift .s1 span{font-weight:700;white-space:nowrap}
 .shift .s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.shift .s3 div{background:var(--mu);border-radius:10px;padding:7px 9px}
@@ -114,6 +118,7 @@ h2{font-size:17px;font-weight:600;margin:0}
 #bkCard{border-color:color-mix(in srgb,#f59e0b 50%,var(--bd))}
 </style>
 <section id="p-inicio">
+  <div class="card run" id="runCard" hidden></div>
   <div class="card" id="bkCard" hidden></div>
   <div class="card hero" id="hero"></div>
   <div class="qa">
@@ -175,12 +180,13 @@ h2{font-size:17px;font-weight:600;margin:0}
   <div class="card"><div class="hd"><h2>Feitas</h2></div><div id="manHist"></div></div>
 </section>
 <section id="p-uber" hidden>
+  <div class="card run" id="runCard2" hidden></div>
   <div class="card hero uber" id="uberHero"></div>
   <div class="card"><div class="hd"><h2>Lucro do mês</h2></div><div id="uberProfit"></div></div>
   <div class="card"><div class="hd"><h2>Desempenho do mês</h2></div><div class="grid" id="uberStats"></div></div>
   <div class="card"><div class="hd"><h2>Dia a dia</h2></div><div id="uberDays"></div></div>
   <div class="card"><div class="hd"><h2>Melhores dias da semana</h2></div><div id="uberWeek"></div></div>
-  <div class="card"><div class="hd"><h2>Seus dias de Uber</h2><button class="btn p s" data-act="addUber">Registrar dia</button></div><div id="uberList"></div></div>
+  <div class="card"><div class="hd"><h2>Seus dias de Uber</h2><button class="btn p s" data-act="addUber" id="uberBtn">Começar a rodar</button></div><div id="uberList"></div></div>
 </section>
 <section id="p-contas" hidden>
   <div class="card">
@@ -265,7 +271,9 @@ h2{font-size:17px;font-weight:600;margin:0}
 @media(min-width:600px){.ov{align-items:center}}
 .dlg h2{font-size:19px;margin-bottom:14px}
 .f{display:block;margin-bottom:14px}.f>span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
-.f input,.f select,.f textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px}
+.f input,.f select,.f textarea{display:block;width:100%;max-width:100%;min-width:0;min-height:46px;padding:8px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px;-webkit-appearance:none;appearance:none}
+.f input[type=time],.f input[type=date]{text-align:left;line-height:28px}
+.f input::-webkit-date-and-time-value{text-align:left}
 .f textarea{min-height:90px;font-size:13px;font-family:ui-monospace,monospace}
 .amt{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:10px 0 16px;border-bottom:1px solid var(--bd);margin-bottom:16px}
 .amt span{font-size:22px;font-weight:600;color:var(--mf)}
@@ -364,7 +372,7 @@ const USE={trabalho:'Trabalho dela',uber:'Uber',lazer:'Lazer'};
 function migrate(d){
   if(!d||typeof d!=='object'||typeof d.months!=='object'||!Array.isArray(d.bills))return null;
   d.v=1;d.car=d.car||{name:'',partner:'',km:0};d.plans=Array.isArray(d.plans)?d.plans:[];d.todos=Array.isArray(d.todos)?d.todos:[];
-  d.imported=Array.isArray(d.imported)?d.imported:[];d.created=d.created||curKey;d.since=d.since||Date.now();
+  d.imported=Array.isArray(d.imported)?d.imported:[];d.created=d.created||curKey;d.since=d.since||Date.now();d.open=d.open||null;
   Object.values(d.months).forEach(m=>{m.paid=m.paid||{};m.logs=m.logs||[];m.uber=m.uber||[]});
   return d;
 }
@@ -483,7 +491,7 @@ function render(){
     bs.filter(b=>b.kind==='anual').forEach(b=>ch.push(b.name+' '+brl(amt(b,k))));
     fr.push(`<div class="fc"><div><b>${cap(monLong(k))}</b>${ch.length?`<small>${esc(ch.join(' · '))}</small>`:''}</div><span>${brl(v)}</span></div>`)}
   $('fcast').innerHTML=fr.join('');
-  renderBk();renderHist();renderMan();renderUber(c);renderBills(c);
+  renderBk();renderRun();renderHist();renderMan();renderUber(c);renderBills(c);
 }
 function renderBk(){
   const now=Date.now(),lb=S.lastBackup||0,has=S.bills.length>0||Object.values(S.months).some(m=>m.logs.length||m.uber.length);
@@ -567,6 +575,7 @@ function renderUber(c){
   const rows=Object.entries(agg).map(([w,o])=>({w:+w,...o,ph:o.g/o.h,lh:o.lk?o.l/o.h:null})).sort((a,b)=>b.ph-a.ph);
   $('uberWeek').innerHTML=rows.length?`<table class="wk"><thead><tr><th>Dia</th><th>Ganho/h</th><th>Lucro/h</th><th>Vezes</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${i===0&&rows.length>1?'best':''}"><td>${WD[r.w]}${i===0&&rows.length>1?' · melhor':''}</td><td>${brl(r.ph)}</td><td>${r.lh!=null?brl(r.lh):'Sem km'}</td><td>${r.n}</td></tr>`).join('')}</tbody></table><p class="small muted" style="margin:8px 2px 0">Últimos 90 dias, do maior para o menor ganho por hora. Só entram os ganhos com horas anotadas.</p>`
     :'<p class="small muted" style="margin:4px 2px">Anote as horas em cada ganho. Depois de alguns dias, o app mostra quais dias da semana rendem mais por hora.</p>';
+  $('uberBtn').textContent=S.open?'Encerrar dia':'Começar a rodar';
   $('uberList').innerHTML=c.m.uber.length?shiftCards(c):empty('cash','Nenhum ganho neste mês','Lance o que você fez rodando, com km e horas.','addUber','Registrar dia');
 }
 function renderBills(c){
@@ -598,11 +607,11 @@ const monthSel=(n,sel)=>{let o='';for(let i=idx(K)+24;i>=idx(K)-60;i--){const k=
 const ml=()=>monLong(K);
 
 function quick(){
-  const o=[['addGas','fuel','Abastecer','Gasolina, de você ou dela'],['addManut','wrench','Manutenção','Revisão, óleo, pneus, peças'],['addOther','tag','Outro gasto','Lavagem, estacionamento, multa'],['addUber','cash','Dia de Uber','Horário, km, gasolina e ganhos'],['kmDlg','gauge','Atualizar km','O que está no painel'],['addBill','cal','Conta','Parcela, seguro, IPVA']];
+  const o=[['addGas','fuel','Abastecer','Gasolina, de você ou dela'],['addManut','wrench','Manutenção','Revisão, óleo, pneus, peças'],['addOther','tag','Outro gasto','Lavagem, estacionamento, multa'],['addUber','cash',S.open?'Encerrar dia':'Começar a rodar',S.open?'Ganho, km e horário de parada':'Km, horário e gasolina da saída'],['kmDlg','gauge','Atualizar km','O que está no painel'],['addBill','cal','Conta','Parcela, seguro, IPVA']];
   open('O que você quer lançar?',`<div class="acts6">${o.map(([a,i,t,s])=>`<button type="button" class="ab" data-act="${a}">${av(i)}<span><b>${t}</b><br><small>${s}</small></span></button>`).join('')}</div>`);
 }
 function gasDlg(id,k){
-  const m=mon(k||K),x=m.logs.find(e=>e.id===id)||{amount:0,who:'eu',use:'uber',liters:0,km:0,date:defDate()},P=partner();
+  const m=mon(k||K),x=m.logs.find(e=>e.id===id)||{amount:0,who:'eu',use:'uber',liters:0,km:0,date:S.open?S.open.date:defDate()},P=partner();
   open(id?'Editar abastecimento':'Abastecimento',`${amtField(x.amount)}
    <div class="f"><span>Quem pagou</span>${segBtns('who',x.who,[['eu','Você'],['ela',P]])}</div>
    <div class="f"><span>Para que</span>${segBtns('use',x.use,[['trabalho','Trabalho dela'],['uber','Uber'],['lazer','Lazer']])}</div>
@@ -642,8 +651,50 @@ function shiftCalc(){
   const a=num(fv('amount').value)||0,g=num(fv('gasAmt').value)||0,parts=[];
   if(h)parts.push(hF(h));if(km)parts.push(kmF(km));
   const res=a?`Sobrou no dia: <b class="${a-g<0?'neg':'okc'}">${a-g<0?'-':''}${brl(Math.abs(a-g))}</b>${h?` · ${brl((a-g)/h)} por hora`:''}`:'';
-  $('shiftCalc').innerHTML=(parts.length?parts.join(' · ')+'<br>':'')+res;
+  $('shiftCalc').innerHTML=(parts.length?parts.join(' · ')+'<br>':'')+res||'Preencha os horários, os km e quanto ganhou para ver o resultado do dia.';
 }
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+function startDlg(){
+  open('Começar a rodar',`<div class="two"><label class="f"><span>Horário</span><input name="start" type="time" value="${nowHM()}"></label><label class="f"><span>Km no painel agora</span><input name="kmStart" inputmode="numeric" value="${kmNow()||''}" placeholder="Ex.: 72500"></label></div>
+   ${dateField(today())}
+   <div class="sub">Vai abastecer? (opcional)</div>
+   <div class="two"><label class="f"><span>Valor (R$)</span><input name="gasAmt" inputmode="decimal" placeholder="0,00"></label><label class="f"><span>Litros</span><input name="gasL" inputmode="decimal" placeholder="0,00"></label></div>
+   <p class="note">No fim do dia, toque em Encerrar dia e coloque o ganho, o km e o horário em que parou. Se abastecer de novo no meio do dia, use o botão Abastecer do cartão.</p>
+   <button type="button" class="btn g w" data-act="addUberFull" style="color:var(--pr);margin-bottom:6px">Já terminei, lançar o dia inteiro</button>`,
+  ()=>{const st=fv('start').value,ks=kmVal(fv('kmStart').value),date=fv('date').value,gt=fv('gasAmt').value.trim(),ga=gt?num(gt):0,lt=fv('gasL').value.trim(),gl=lt?num(lt):0;
+    if(!toMin(st)&&toMin(st)!==0)return fail('Escolha o horário.');if(!okDate(date))return fail('Escolha a data.');if(!(ga>=0)||!(gl>=0))return fail('Gasolina inválida.');
+    let gasId='';if(ga>0){gasId=uid();mon(date.slice(0,7)).logs.push({id:gasId,type:'gas',amount:ga,who:'eu',use:'uber',liters:gl,km:ks||0,date,shift:true})}
+    if(ks>(+S.car.km||0))S.car.km=ks;
+    S.open={id:uid(),date,start:st,kmStart:ks,gasId};return `Dia de Uber começou às ${st}`},null,null,'Começar');
+}
+function dayGas(date){return tot((S.months[date.slice(0,7)]||{logs:[]}).logs.filter(l=>l.type==='gas'&&l.who==='eu'&&l.use==='uber'&&l.date===date))}
+function endDlg(){
+  const o=S.open;
+  open('Encerrar o dia',`${amtField(0)}
+   <p class="note" style="text-align:center;margin-top:-8px">Quanto você ganhou hoje</p>
+   <input type="hidden" name="start" value="${esc(o.start)}"><input type="hidden" name="kmStart" value="${o.kmStart||''}"><input type="hidden" name="gasAmt" value="${toIn(dayGas(o.date))}">
+   <div class="two"><label class="f"><span>Parei às</span><input name="end" type="time" value="${nowHM()}"></label><label class="f"><span>Km no painel agora</span><input name="kmEnd" inputmode="numeric" placeholder="${o.kmStart?'Saiu com '+o.kmStart:'Ex.: 72610'}"></label></div>
+   <label class="f" ${o.kmStart?'hidden':''}><span>Ou só os km rodados</span><input name="km" inputmode="numeric" placeholder="Ex.: 110"></label>
+   <div class="stat" style="margin-bottom:14px"><p class="small muted" style="margin:0 0 4px">Começou às ${esc(o.start)}${o.kmStart?' com '+kmF(o.kmStart):''}. Gasolina do dia: ${brl(dayGas(o.date))}.</p><p id="shiftCalc"></p></div>`,
+  ()=>{const a=num(fv('amount').value),en=fv('end').value,ke=kmVal(fv('kmEnd').value);
+    if(!(a>=0)||fv('amount').value.trim()==='')return fail('Digite quanto você ganhou. Se não ganhou nada, coloque 0.');
+    if(o.kmStart&&ke&&ke<=o.kmStart)return fail('O km agora precisa ser maior que o km da saída.');
+    const km=o.kmStart&&ke>o.kmStart?ke-o.kmStart:kmVal(fv('km').value);
+    if(ke>(+S.car.km||0))S.car.km=ke;
+    mon(o.date.slice(0,7)).uber.push({id:o.id,amount:a,km,hours:shiftHours(o.start,en),start:o.start,end:en,kmStart:o.kmStart,kmEnd:ke,gasId:o.gasId,date:o.date});
+    S.open=null;return `Dia encerrado: ${brl(a)} em ${hF(shiftHours(o.start,en))}`},
+  ()=>{S.open=null;return 'Dia descartado. A gasolina lançada continua em Abastecimentos.'},'Descartar dia','Encerrar');
+  shiftCalc();
+}
+function renderRun(){
+  const o=S.open;['runCard','runCard2'].forEach(id=>{const el=$(id);el.hidden=!o;if(!o)return;
+    const now=new Date(),st=toMin(o.start);let mins=now.getHours()*60+now.getMinutes()-st;if(o.date<today())mins+=1440*Math.round((new Date(today())-new Date(o.date))/864e5);if(mins<0)mins+=1440;
+    const g=dayGas(o.date);
+    el.innerHTML=`<div class="r1"><i></i>Rodando agora</div><div class="el">${Math.floor(mins/60)} h ${pad(mins%60)} min</div>
+     <div class="small muted">Desde ${esc(o.start)}${o.date!==today()?' de '+fmtD(o.date):''}${o.kmStart?' · saiu com '+kmF(o.kmStart):''} · gasolina ${g?brl(g):'nenhuma'}</div>
+     <div class="two" style="margin-top:12px"><button type="button" class="btn" data-act="addGas">Abastecer</button><button type="button" class="btn p" data-act="endShift">Encerrar dia</button></div>`});
+}
+setInterval(()=>{if(S.open&&$('ov').hidden)renderRun()},30000);
 function uberDlg(id,k){
   const m=mon(k||K),x=m.uber.find(e=>e.id===id)||{amount:0,km:0,hours:0,date:defDate(),start:'',end:'',kmStart:0,kmEnd:0},gas=x.gasId?m.logs.find(l=>l.id===x.gasId):null;
   open(id?'Editar dia de Uber':'Dia de Uber',`${amtField(x.amount)}
@@ -875,7 +926,7 @@ function help(){
    <h3>Lançar</h3><p>Toque no + no topo: abastecimento, manutenção, outro gasto, ganho do Uber, km ou conta.</p>
    <h3>Abastecimentos de ${esc(partner())}</h3><p>Toque em Enviar link no Início. Ela preenche e manda pelo WhatsApp. Você copia a mensagem e toca em Colar mensagem.</p>
    <h3>Manutenção</h3><p>Cadastre o que tem prazo, como a troca de óleo, com km e meses. O app avisa quando estiver perto. Ao lançar a manutenção, escolha qual foi para o prazo recomeçar.</p>
-   <h3>Uber</h3><p>Registre cada dia de Uber com o horário que começou e parou, o km do painel na saída e na volta, a gasolina que colocou e quanto ganhou. O app mostra quanto sobrou no dia e por hora. A gasolina do Uber é estimada pelos km rodados, usando o gasto de gasolina por km dos seus abastecimentos. O lucro aparece em três níveis: depois da gasolina, depois do desgaste e depois das contas do carro.</p>
+   <h3>Uber</h3><p>Ao sair, toque em Começar a rodar e anote o km e a gasolina. Na volta, toque em Encerrar dia e coloque quanto ganhou, o km e o horário. Se esqueceu, use Já terminei para lançar o dia inteiro de uma vez. O app mostra quanto sobrou no dia e por hora. A gasolina do Uber é estimada pelos km rodados, usando o gasto de gasolina por km dos seus abastecimentos. O lucro aparece em três níveis: depois da gasolina, depois do desgaste e depois das contas do carro.</p>
    <h3>Minhas Contas</h3><p>No fim do mês, toque em Copiar resumo para o Minhas Contas e cole lá. Só a sua parte entra no Minhas Contas.</p>
    <h3>Errou algo?</h3><p>Depois de salvar, pagar ou excluir, aparece um aviso com o botão Desfazer.</p></div>`);
 }
@@ -939,7 +990,8 @@ document.addEventListener('click',e=>{
   else if(a==='prev'){K=keyOf(idx(K)-1);render()}
   else if(a==='next'){K=keyOf(idx(K)+1);render()}
   else if(a==='toggle'){e.stopPropagation();const b=S.bills.find(x=>x.id===id),m=mon(),was=!!m.paid[id];change(was?`${b.name} voltou para a pagar`:`${b.name} marcada como paga`,()=>{was?delete m.paid[id]:m.paid[id]=true})}
-  else if(a==='addGas')gasDlg();else if(a==='addManut')manutDlg();else if(a==='addOther')manutDlg(null,null,{type:'outro'});else if(a==='addUber')uberDlg();
+  else if(a==='addGas')gasDlg();else if(a==='addManut')manutDlg();else if(a==='addOther')manutDlg(null,null,{type:'outro'});else if(a==='addUber'){S.open?endDlg():startDlg()}
+  else if(a==='addUberFull')uberDlg();else if(a==='endShift')endDlg();
   else if(a==='addBill')billDlg();else if(a==='editBill')billDlg(id);else if(a==='kmDlg')kmDlg();
   else if(a==='addPlan')planDlg();else if(a==='editPlan')planDlg(id);else if(a==='addTodo')todoDlg();else if(a==='editTodo')todoDlg(id);
   else if(a==='editLog'){const k=t.dataset.k;if(t.dataset.t==='uber')uberDlg(id,k);else{const x=mon(k).logs.find(e2=>e2.id===id);if(x&&x.type==='gas')gasDlg(id,k);else manutDlg(id,k)}}
