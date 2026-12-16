@@ -106,6 +106,11 @@ h2{font-size:17px;font-weight:600;margin:0}
 .wk{width:100%;border-collapse:collapse;font-size:14px}.wk th{font-size:12.5px;font-weight:500;color:var(--mf);text-align:right;padding:4px 2px}.wk th:first-child,.wk td:first-child{text-align:left}
 .wk td{padding:8px 2px;border-top:1px solid var(--bd);text-align:right;white-space:nowrap}.wk tr.best td{font-weight:700}
 .run{border:2px solid var(--fg)}
+.hs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.hs3 div{background:color-mix(in srgb,var(--hf) 10%,transparent);border-radius:12px;padding:9px 10px}
+.hs3 small{display:block;font-size:12px;color:color-mix(in srgb,var(--hf) 70%,transparent)}.hs3 b{display:block;font-size:16px;font-weight:600;white-space:nowrap}
+details.more{padding:0}details.more summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;font-weight:600;cursor:pointer;min-height:56px}
+details.more summary::-webkit-details-marker{display:none}details.more summary svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}
+details.more[open] summary svg{transform:rotate(180deg)}.mi{padding:0 18px 18px}
 .run .r1{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ok)}.run .r1 i{width:9px;height:9px;border-radius:50%;background:var(--ok);animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.3}}
 .run .el{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0 4px}
@@ -182,11 +187,11 @@ h2{font-size:17px;font-weight:600;margin:0}
 <section id="p-uber" hidden>
   <div class="card run" id="runCard2" hidden></div>
   <div class="card hero uber" id="uberHero"></div>
-  <div class="card"><div class="hd"><h2>Lucro do mês</h2></div><div id="uberProfit"></div></div>
+  <div class="card"><div class="hd"><h2>Seus dias de Uber</h2><button class="btn p s" data-act="addUber" id="uberBtn">Começar a rodar</button></div><div id="uberList"></div></div>
   <div class="card"><div class="hd"><h2>Desempenho do mês</h2></div><div class="grid" id="uberStats"></div></div>
   <div class="card"><div class="hd"><h2>Dia a dia</h2></div><div id="uberDays"></div></div>
   <div class="card"><div class="hd"><h2>Melhores dias da semana</h2></div><div id="uberWeek"></div></div>
-  <div class="card"><div class="hd"><h2>Seus dias de Uber</h2><button class="btn p s" data-act="addUber" id="uberBtn">Começar a rodar</button></div><div id="uberList"></div></div>
+  <details class="card more"><summary>Lucro completo, com desgaste e contas do carro <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><div class="mi" id="uberProfit"></div></details>
 </section>
 <section id="p-contas" hidden>
   <div class="card">
@@ -529,11 +534,11 @@ function shiftCards(c){
     const us=days[d].u,earn=tot(us),hours=us.reduce((s,x)=>s+(+x.hours||0),0),km=us.reduce((s,x)=>s+(+x.km||0),0);
     const gas=tot(c.m.logs.filter(l=>l.type==='gas'&&l.who==='eu'&&l.use==='uber'&&l.date===d)),left=earn-gas;
     const starts=us.map(x=>x.start).filter(Boolean).sort(),ends=us.map(x=>x.end).filter(Boolean).sort();
-    const when=[starts[0]&&ends.length?`${starts[0]} às ${ends[ends.length-1]}`:'',hours?hF(hours):'',km?kmF(km):''].filter(Boolean).join(' · ');
+    const when=[starts[0]&&ends.length?`${starts[0]} às ${ends[ends.length-1]}`:'',hours?hF(hours):'',km?kmF(km):'km não anotado'].filter(Boolean).join(' · ');
     const wd=WD[new Date(d+'T12:00').getDay()];
     return `<div class="shift" tabindex="0" data-act="editLog" data-t="uber" data-id="${esc(us[0].id)}" data-k="${d.slice(0,7)}">
       <div class="s1"><b>${wd}, ${d.slice(8)}/${d.slice(5,7)}</b><span class="${left<0?'neg':'okc'}">${left<0?'-':''}${brl(Math.abs(left))}</span></div>
-      <div class="small muted">${when||'Sem horário e km anotados'}</div>
+      <div class="small muted">${when}</div>
       <div class="s3"><div><small>Ganhos</small><b>${brl(earn)}</b></div><div><small>Gasolina</small><b>${gas?brl(gas):'Nenhuma'}</b></div><div><small>Sobrou por hora</small><b>${hours?brl(left/hours):'Sem horário'}</b></div></div>
     </div>`}).join('');
 }
@@ -542,15 +547,19 @@ function renderUber(c){
   if(K===curKey&&c.saldo<0){const dl=new Date(+K.slice(0,4),+K.slice(5),0).getDate()-new Date().getDate()+1,wk=Math.max(1,Math.ceil(dl/7)),t0=new Date(),mo=ymd(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-((t0.getDay()+6)%7)));
     goal=`<div class="hsep"><div class="crow"><span>Meta por semana até o fim do mês</span><b>${brl(-c.saldo/wk)}</b></div><div class="crow"><span>Feito nesta semana</span><b>${brl(tot(c.m.uber.filter(u=>u.date>=mo)))}</b></div></div>`}
   const pct=c.covered?Math.round(Math.min(c.ub/c.covered,1)*100):(c.ub?100:0);
-  $('uberHero').classList.toggle('bad',c.saldo<0&&c.covered>0);
-  $('uberHero').innerHTML=`<div class="lbl">Uber em ${monLong(K)}</div><div class="big">${brl(c.ub)}</div><div class="chip">Lucro depois da gasolina: ${c.p1<0?'-':''}${brl(Math.abs(c.p1))}</div>
-   <div class="bar"><i style="width:${pct}%;background:var(--hf)"></i></div><div class="crow"><span>Cobriu os custos do carro no mês</span><b>${pct}%</b></div>
-   <div class="crow"><span>${c.saldo>=0?'Sobrou depois de pagar o carro':'Falta para cobrir o carro'}</span><b>${brl(Math.abs(c.saldo))}</b></div>${goal}`;
+  $('uberHero').classList.toggle('bad',false);
+  const lh=c.uh?brl(c.m.uber.filter(x=>x.hours>0).reduce((t,x)=>t+x.amount-(c.gasMethod==='km'&&x.km?x.km*c.cpk:0),0)/c.uh-(c.gasMethod==='km'?0:c.uberGas/c.uh)):'Sem horário';
+  $('uberHero').innerHTML=`<div class="lbl">Lucro do Uber em ${monLong(K)}</div><div class="big">${c.p1<0?'-':''}${brl(Math.abs(c.p1))}</div>
+   <div class="chip">Ganhou ${brl(c.ub)} · gasolina ${brl(c.uberGas)}</div>
+   <div class="hs3"><div><small>Km rodados</small><b>${c.ukm?kmF(c.ukm):'Sem km'}</b></div><div><small>Horas</small><b>${c.uh?hF(c.uh):'Sem horário'}</b></div><div><small>Lucro por hora</small><b>${lh}</b></div></div>
+   ${!c.ukm&&c.ub?'<p class="small" style="margin:10px 0 0;opacity:.75">Para calcular os km, anote o km do painel ao começar e ao encerrar o dia.</p>':''}
+   <div class="hsep"><div class="crow"><span>Cobriu os custos do carro no mês</span><b>${pct}%</b></div>
+   <div class="crow"><span>${c.saldo>=0?'Sobrou depois de pagar o carro':'Falta para cobrir o carro'}</span><b>${brl(Math.abs(c.saldo))}</b></div></div>${goal}`;
   // Lucro em três níveis
   const sg=v=>`${v<0?'-':''}${brl(Math.abs(v))}`,cls=v=>v<0?'neg':'okc';
-  const gasNote=c.gasMethod==='km'?`${kmF(c.ukm)} rodados × ${brl(c.cpk)} por km`:c.ukm&&c.cpk==null?'Anote km e litros ao abastecer para estimar pelos km':'Abastecimentos marcados como Uber';
+  const gasNote=c.gasMethod==='km'?`Estimada: ${kmF(c.ukm)} rodados × ${brl(c.cpk)} por km`:'O que você colocou para rodar no Uber';
   const wearNote=c.wearKm!=null?`${kmF(c.ukm)} × ${brl(c.wearKm)} por km${c.wearSrc==='auto'?', calculado pelas manutenções':''}`:'Defina o desgaste por km em Dados do carro';
-  $('uberProfit').innerHTML=!c.ub?empty('cash','Nenhum ganho neste mês','Lance os ganhos com km e horas para ver o lucro.','addUber','Registrar dia'):`
+  $('uberProfit').innerHTML=!c.ub?'<p class="small muted" style="margin:0">Registre um dia de Uber para ver o lucro.</p>':`
    <div class="wf"><span>Ganhos</span><b class="okc">+${brl(c.ub)}</b></div>
    <div class="wf"><span>Gasolina<small>${gasNote}</small></span><b>-${brl(c.uberGas)}</b></div>
    <div class="wf tot"><span>Depois da gasolina</span><b class="${cls(c.p1)}">${sg(c.p1)}</b></div>
@@ -558,9 +567,9 @@ function renderUber(c){
    <div class="wf tot"><span>Depois do desgaste</span><b class="${cls(c.p2)}">${sg(c.p2)}</b></div>
    <div class="wf"><span>Contas do carro<small>Parcela, seguro e outras do mês</small></span><b>-${brl(c.billTot)}</b></div>
    <div class="wf tot"><span>Depois do carro</span><b class="${cls(c.p3)}">${sg(c.p3)}</b></div>`;
-  const st=[['Ganho por km',c.ukm?brl(c.ubKm/c.ukm):'Anote os km'],['Ganho por hora',c.uh?brl(c.ubH/c.uh):'Anote as horas'],
+  const st=[['Km rodados',c.ukm?kmF(c.ukm):'Sem km'],['Dias rodados',String(new Set(c.m.uber.map(x=>x.date)).size)],['Ganho por km',c.ukm?brl(c.ubKm/c.ukm):'Sem km'],['Ganho por hora',c.uh?brl(c.ubH/c.uh):'Sem horário'],
     ['Lucro por km',c.ukm&&c.gasMethod==='km'?brl((c.ubKm-c.ukm*c.cpk)/c.ukm):'Sem dados'],['Lucro por hora',c.uh&&c.cpk!=null?brl(c.m.uber.filter(x=>x.hours>0).reduce((s,x)=>s+x.amount-(x.km||0)*c.cpk,0)/c.uh):'Sem dados'],
-    ['Km rodados',c.ukm?kmF(c.ukm):'0 km'],['Horas',c.uh?String(Math.round(c.uh*10)/10).replace('.',',')+' h':'0 h']];
+    ['Média de km por dia',c.ukm?kmF(c.ukm/new Set(c.m.uber.filter(x=>x.km>0).map(x=>x.date)).size):'Sem km'],['Gasolina por km',c.cpk!=null?brl(c.cpk):'Sem dados']];
   $('uberStats').innerHTML=st.map(([l,v])=>`<div class="stat"><p>${l}</p><b>${v}</b></div>`).join('');
   // Dia a dia
   const byD={};c.m.uber.forEach(x=>{const o=byD[x.date]=byD[x.date]||{g:0,l:0,lk:true};o.g+=x.amount;if(x.km>0&&c.cpk!=null)o.l+=x.amount-x.km*c.cpk;else o.lk=false});
