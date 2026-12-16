@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meu Carro">
+<meta name="theme-color" content="#ea580c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Meu Carro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: direto, prático, um painel do carro no bolso
+   IDEA: o painel de instrumentos do carro, com o custo do mês como velocímetro
+   PICTURE: cartão escuro com o custo do mês e a divisão entre você e quem mais usa
+   COLOUR and TYPE: laranja de destaque, cinza grafite, verde para o Uber, vermelho para alerta; Geist
+   LAYOUT: coluna única, 5 abas embaixo, menu lateral, folhas que sobem de baixo */
+:root{color-scheme:light dark;--page:light-dark(#f5f5f4,#0a0a0b);--bg:light-dark(#ffffff,#141416);--fg:light-dark(#1c1917,#f5f5f4);--mu:light-dark(#f0efed,#1f1f23);--mf:light-dark(#6b7280,#9ca3af);--bd:light-dark(#e7e5e4,#2a2a30);--pr:light-dark(#ea580c,#fb923c);--ok:light-dark(#15803d,#4ade80);--wa:light-dark(#b45309,#fbbf24);--de:light-dark(#dc2626,#f87171);--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--fg);font:16px/1.5 Geist,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;transition:background-color .3s,color .3s}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.p{background:var(--pr);color:#fff;border-color:var(--pr)}.btn.d{color:var(--de)}.btn.g{border-color:transparent;background:transparent}.btn.s{min-height:36px;padding:0 12px;font-size:14px}.btn.w{width:100%}
+.btn svg,.ic svg,.tab svg,.it svg,.seg svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+.card{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:18px;margin-top:14px;box-shadow:0 1px 2px rgba(28,25,23,.05)}
+.ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}.ic svg{width:20px;height:20px}
+.muted{color:var(--mf)}.small{font-size:13px}.neg{color:var(--de)}.okc{color:var(--ok)}
+h2{font-size:17px;font-weight:600;margin:0}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.sub{font-size:14px;font-weight:600;margin:16px 0 6px}
+.crow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}.crow b{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--bg)}.stat p{margin:0;font-size:13px;color:var(--mf)}.stat b{display:block;font-size:clamp(16px,4.6vw,19px);font-weight:600;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>try{const v=localStorage.getItem("meu-carro-tema");if(v==="light"||v==="dark")document.documentElement.dataset.theme=v}catch(e){}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset=".55" stop-color="#ea580c"/><stop offset="1" stop-color="#9a3412"/></linearGradient></defs><symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="228" fill="url(#lgBg)"/><circle cx="180" cy="150" r="360" fill="#fff" opacity=".08"/><path d="M232 560 L300 400 Q318 360 362 360 L662 360 Q706 360 724 400 L792 560 Z" fill="#fff" opacity=".9"/><path d="M330 520 L372 420 Q380 404 398 404 L626 404 Q644 404 652 420 L694 520 Z" fill="#fed7aa"/><rect x="190" y="562" width="644" height="190" rx="64" fill="#7c2d12" opacity=".18"/><rect x="190" y="540" width="644" height="190" rx="64" fill="#fff"/><circle cx="320" cy="635" r="38" fill="#fbbf24"/><circle cx="704" cy="635" r="38" fill="#fbbf24"/><rect x="430" y="618" width="164" height="34" rx="17" fill="#fed7aa"/><rect x="246" y="720" width="128" height="110" rx="40" fill="#1f2937"/><rect x="650" y="720" width="128" height="110" rx="40" fill="#1f2937"/></symbol></svg>
+
+<style>
+.sb{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--page);z-index:6}
+.wrap{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 130px max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:4px}
+.top h1{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;font-size:20px;font-weight:700;margin:0;letter-spacing:-.02em}
+.logo{flex:none;width:30px;height:30px;filter:drop-shadow(0 3px 6px rgba(234,88,12,.35))}
+.top .btn{min-width:44px;padding:0;border-radius:12px}.top .btn svg{width:24px;height:24px}
+.top .add{background:var(--pr);color:#fff;border-color:var(--pr);box-shadow:0 6px 14px -6px rgba(234,88,12,.7)}
+.mon{display:flex;align-items:center;gap:2px;margin-top:12px;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:3px}
+.mon b{flex:1;text-align:center;font-weight:600;font-size:15px}
+.mon .btn{border:0;min-width:44px;padding:0;color:var(--pr)}.mon .btn svg{width:22px;height:22px}
+.now{display:block;text-align:center;margin-top:6px;font-size:13px;color:var(--pr);background:none;border:0;width:100%;cursor:pointer;min-height:28px}
+.warn{margin-top:12px;padding:10px 12px;border:1px solid var(--de);border-radius:10px;color:var(--de);font-size:14px}
+</style>
+<div class="sb" aria-hidden="true"></div>
+<div class="wrap">
+<div class="top">
+  <button class="btn g" data-act="menu" aria-label="Abrir menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <h1><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><span id="carTitle">Meu carro</span></h1>
+  <button class="btn add" data-act="quick" aria-label="Adicionar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+</div>
+<div class="mon">
+  <button class="btn g" data-act="prev" aria-label="Mês anterior"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <b id="monLbl"></b>
+  <button class="btn g" data-act="next" aria-label="Próximo mês"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<button class="now" data-act="today" id="nowBtn" hidden>Voltar para o mês atual</button>
+<p class="warn" id="warn" hidden>Este navegador não deixou salvar os dados. Faça backup antes de fechar.</p>
+
+<style>
+.hero{position:relative;overflow:hidden;border:0;color:#fff;background:linear-gradient(140deg,#44403c 0%,#1c1917 60%,#0c0a09 100%);box-shadow:0 12px 30px -12px rgba(28,25,23,.6)}
+.hero.uber{background:linear-gradient(140deg,#22c55e 0%,#15803d 50%,#14532d 100%);box-shadow:0 12px 30px -12px rgba(21,128,61,.55)}
+.hero.bad{background:linear-gradient(140deg,#f87171 0%,#dc2626 50%,#7f1d1d 100%)}
+.hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;right:-70px;top:-90px;background:rgba(255,255,255,.08);pointer-events:none}
+.hero>*{position:relative}
+.hero .lbl{font-size:14px;color:rgba(255,255,255,.82)}
+.hero .big{font-size:clamp(38px,11vw,50px);font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:4px 0 10px;white-space:nowrap}
+.chip{display:inline-block;background:rgba(255,255,255,.14);border-radius:10px;padding:7px 12px;font-size:14px;font-weight:500}
+.bar{display:flex;height:12px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden;margin:16px 0 10px}
+.bar i{display:block;height:100%;transition:width .5s ease}
+.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:rgba(255,255,255,.88)}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;background:var(--k)}
+.hero .crow{color:rgba(255,255,255,.92)}
+.hsep{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.qa button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px 2px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);font-size:12px;font-weight:500;cursor:pointer;min-height:84px;box-shadow:0 1px 2px rgba(28,25,23,.05)}
+.qa .ic{width:36px;height:36px}
+.pbar{height:10px;border-radius:99px;background:var(--mu);overflow:hidden;margin:8px 0 4px}.pbar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--pr));transition:width .5s ease}.pbar i.n{background:var(--de)}.pbar i.w{background:#f59e0b}
+.hb{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+.hb .t{height:10px;border-radius:99px;background:var(--mu);overflow:hidden}.hb .t i{display:block;height:100%;background:var(--c);border-radius:99px}
+.hb b{font-weight:500;white-space:nowrap;text-align:right}
+.hb .dot::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px}
+.fc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--bd)}.fc:last-child{border-bottom:0}
+.fc small{display:block;color:var(--mf);font-size:13px}.fc>span{font-weight:600;white-space:nowrap}
+#bkCard{border-color:color-mix(in srgb,#f59e0b 50%,var(--bd))}
+</style>
+<section id="p-inicio">
+  <div class="card" id="bkCard" hidden></div>
+  <div class="card hero" id="hero"></div>
+  <div class="qa">
+    <button type="button" data-act="addGas"><span class="ic" style="--c:#f59e0b" data-ic="fuel"></span>Abastecer</button>
+    <button type="button" data-act="addManut"><span class="ic" style="--c:#ea580c" data-ic="wrench"></span>Manutenção</button>
+    <button type="button" data-act="addUber"><span class="ic" style="--c:#16a34a" data-ic="cash"></span>Ganho Uber</button>
+    <button type="button" data-act="kmDlg"><span class="ic" style="--c:#0ea5e9" data-ic="gauge"></span>Atualizar km</button>
+  </div>
+  <div class="card" id="alertCard"><div class="hd"><h2>Avisos</h2></div><div id="alerts"></div></div>
+  <div class="card"><div class="hd"><h2>Contas do mês</h2><button class="btn s g" data-go="contas" style="color:var(--pr)">Ver todas</button></div><div id="billsMini"></div></div>
+  <div class="card"><div class="hd"><h2>Gasolina do mês</h2></div><div id="gasCard"></div></div>
+  <div class="card" id="pfCard"></div>
+  <div class="card"><div class="hd"><h2>Consumo</h2><button class="btn s g" data-act="kmDlg" style="color:var(--pr)">Atualizar km</button></div><div id="kmCard"></div></div>
+  <div class="card"><div class="hd"><h2>Para o Minhas Contas</h2></div><div id="mcCard"></div></div>
+  <div class="card"><div class="hd"><h2>Próximos meses</h2></div><p class="small muted" style="margin:0 0 4px">Contas do carro já previstas. Gasolina e manutenção ainda não entram.</p><div id="fcast"></div></div>
+</section>
+
+<style>
+.row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--bd);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row .n{flex:1;min-width:0}.row .n b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n small{display:block;color:var(--mf);font-size:13px;line-height:1.5}
+.row .v{font-weight:600;white-space:nowrap;text-align:right}.row .v.plus{color:var(--ok)}.row .v.muted{color:var(--mf);font-weight:500}
+.row.done .n b,.row.done .v{color:var(--mf);text-decoration:line-through}
+.chk{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);background:var(--bg);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .2s,border-color .2s}
+.chk[aria-checked=true]{background:var(--ok);border-color:var(--ok)}
+.chk svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:3;opacity:0}.chk[aria-checked=true] svg{opacity:1}
+.pay{flex:none;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border-color:transparent;font-weight:600}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap;margin-right:6px;line-height:1.6}
+.pill.n{color:var(--de);background:color-mix(in srgb,var(--de) 14%,transparent)}
+.pill.w{color:var(--wa);background:color-mix(in srgb,#f59e0b 18%,transparent)}
+.pill.o{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.empty{padding:22px 8px 8px;text-align:center;color:var(--mf);font-size:14px}
+.empty .ic{margin:0 auto 10px;width:48px;height:48px;border-radius:14px}.empty .ic svg{width:24px;height:24px}
+.empty b{display:block;color:var(--fg);font-size:15px;margin-bottom:2px}
+.empty .btn{margin-top:14px}
+.grp{font-size:13px;color:var(--mf);font-weight:600;padding:14px 2px 2px;display:flex;justify-content:space-between}
+.search{display:block;position:relative;margin-bottom:8px}.search input{width:100%;min-height:44px;padding:8px 12px 8px 40px;border:1px solid var(--bd);border-radius:11px;background:var(--mu);font-size:16px}
+.search svg{position:absolute;left:12px;top:12px;width:20px;height:20px;fill:none;stroke:var(--mf);stroke-width:2}
+.filt{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:4px}
+.filt button{flex:none;min-height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);font-size:13px;cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.plan{padding:12px 0;border-bottom:1px solid var(--bd);cursor:pointer}.plan:last-child{border-bottom:0}
+.plan .p1{display:flex;align-items:center;gap:12px}.plan .p1 .n{flex:1}.plan .p1 b{display:block;font-weight:600}
+</style>
+<section id="p-historico" hidden>
+  <div class="card">
+    <div class="hd"><h2>Histórico</h2><button class="btn p s" data-act="quick">Lançar</button></div>
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input id="q" type="search" placeholder="Buscar em todos os meses" autocomplete="off" aria-label="Buscar lançamentos"></label>
+    <div class="filt" id="filt"></div>
+    <p class="small muted" id="histSum" style="margin:4px 2px"></p>
+    <div id="histList"></div>
+  </div>
+</section>
+<section id="p-manutencao" hidden>
+  <div class="card"><div class="hd"><h2>Km atual</h2><button class="btn s" data-act="kmDlg">Atualizar</button></div><div id="kmNow" style="font-size:28px;font-weight:700;letter-spacing:-.02em"></div><p class="small muted" style="margin:2px 0 0">Os avisos por km usam este número. Ele também é atualizado quando você anota o km ao abastecer.</p></div>
+  <div class="card"><div class="hd"><h2>Manutenções periódicas</h2><button class="btn s" data-act="addPlan">Adicionar</button></div><div id="plans"></div></div>
+  <div class="card"><div class="hd"><h2>Pendentes</h2><button class="btn s" data-act="addTodo">Adicionar</button></div><div id="todos"></div></div>
+  <div class="card"><div class="hd"><h2>Feitas</h2></div><div id="manHist"></div></div>
+</section>
+<section id="p-uber" hidden>
+  <div class="card hero uber" id="uberHero"></div>
+  <div class="card"><div class="hd"><h2>Desempenho do mês</h2></div><div class="grid" id="uberStats"></div></div>
+  <div class="card"><div class="hd"><h2>Ganhos do mês</h2><button class="btn p s" data-act="addUber">Lançar ganho</button></div><div id="uberList"></div></div>
+</section>
+<section id="p-contas" hidden>
+  <div class="card">
+    <div class="hd"><h2>Contas do carro</h2><button class="btn p s" data-act="addBill">Nova conta</button></div>
+    <p class="small muted" style="margin:0 0 6px">Parcela, seguro, IPVA, licenciamento. Toque no círculo quando pagar.</p>
+    <div id="billList"></div>
+  </div>
+  <button class="btn g w" data-act="icsDlg" style="margin-top:10px;color:var(--pr)">Avisos de vencimento no Calendário</button>
+</section>
+</div>
+
+<style>
+.bn{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(6px,calc(50% - 280px)) max(10px,env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--bd)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border:0;background:none;color:var(--mf);font-size:12px;font-weight:500;cursor:pointer;border-radius:12px}
+.tab .pi{display:grid;place-items:center;padding:4px 14px;border-radius:99px;transition:background .2s}.tab svg{width:22px;height:22px}
+.tab[aria-selected=true]{color:var(--pr);font-weight:600}.tab[aria-selected=true] .pi{background:color-mix(in srgb,var(--pr) 14%,transparent)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:7;width:min(520px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:light-dark(#1c1917,#f5f5f4);color:light-dark(#fff,#1c1917);border-radius:14px;padding:8px 8px 8px 16px;font-size:14px;box-shadow:0 10px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{flex:1}.toast .btn{min-height:38px;background:transparent;border:0;color:light-dark(#fdba74,#c2410c);font-weight:600}
+</style>
+<nav class="bn" role="tablist">
+  <button class="tab" role="tab" data-tab="inicio" aria-selected="true"><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></svg></span>Início</button>
+  <button class="tab" role="tab" data-tab="historico" aria-selected="false"><span class="pi"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></span>Histórico</button>
+  <button class="tab" role="tab" data-tab="manutencao" aria-selected="false"><span class="pi"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Manutenção</button>
+  <button class="tab" role="tab" data-tab="uber" aria-selected="false"><span class="pi"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg></span>Uber</button>
+  <button class="tab" role="tab" data-tab="contas" aria-selected="false"><span class="pi"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg></span>Contas</button>
+</nav>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button class="btn" data-act="undo" id="undoBtn">Desfazer</button></div>
+
+<style>
+.dw{position:fixed;inset:0;z-index:8;background:rgba(12,10,9,.5);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.dw.on{opacity:1;visibility:visible}
+.dr{position:absolute;top:0;bottom:0;left:0;width:min(300px,84vw);background:var(--bg);border-right:1px solid var(--bd);padding:max(16px,env(safe-area-inset-top)) 12px max(24px,env(safe-area-inset-bottom));transform:translateX(-100%);transition:transform .28s ease;display:flex;flex-direction:column;overflow:auto}
+.dw.on .dr{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:4px 6px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}.dh b{flex:1;font-size:17px}
+.dh .btn{min-width:44px;padding:0}.dh .btn svg{width:22px;height:22px}
+.gl{font-size:12px;color:var(--mf);font-weight:500;padding:14px 10px 4px}
+.it{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:6px 8px;border:0;border-radius:12px;background:none;text-align:left;font-size:15px;font-weight:500;cursor:pointer;color:inherit;text-decoration:none}
+.it .ic{width:34px;height:34px;border-radius:10px}.it .ic svg{width:18px;height:18px}
+.it:active,.it:hover{background:var(--mu)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--mu);border-radius:12px;padding:4px}
+.dr .seg{margin:4px 6px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:none;color:var(--mf);font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.seg svg{width:16px;height:16px;flex:none}
+.seg [aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:0 1px 3px rgba(28,25,23,.15)}
+.dr .foot{margin-top:auto;padding:16px 10px 0;font-size:13px;color:var(--mf)}
+</style>
+<div class="dw" id="dw" aria-hidden="true">
+  <aside class="dr" role="dialog" aria-label="Menu">
+    <div class="dh"><svg class="logo" style="width:38px;height:38px" aria-hidden="true"><use href="#logo"/></svg><b>Meu carro</b><button class="btn g" data-act="menuClose" aria-label="Fechar menu"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+    <div class="gl">Adicionar</div>
+    <button class="it" data-act="addGas"><span class="ic" style="--c:#f59e0b" data-ic="fuel"></span>Abastecimento</button>
+    <button class="it" data-act="addManut"><span class="ic" style="--c:#ea580c" data-ic="wrench"></span>Manutenção</button>
+    <button class="it" data-act="addOther"><span class="ic" style="--c:#64748b" data-ic="tag"></span>Outro gasto</button>
+    <button class="it" data-act="addUber"><span class="ic" style="--c:#16a34a" data-ic="cash"></span>Ganho Uber</button>
+    <button class="it" data-act="addBill"><span class="ic" style="--c:#3b82f6" data-ic="cal"></span>Conta do carro</button>
+    <div class="gl">Carro</div>
+    <button class="it" data-act="carCfg"><span class="ic" style="--c:#57534e" data-ic="car"></span>Dados do carro</button>
+    <button class="it" data-act="kmDlg"><span class="ic" style="--c:#0ea5e9" data-ic="gauge"></span>Atualizar km</button>
+    <div class="gl">Aparência</div>
+    <div class="seg" role="group" aria-label="Tema">
+      <button data-act="theme" data-v="auto" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Auto</button>
+      <button data-act="theme" data-v="light" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Claro</button>
+      <button data-act="theme" data-v="dark" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>Escuro</button>
+    </div>
+    <div class="gl">Dados</div>
+    <button class="it" data-act="importMC"><span class="ic" style="--c:#2563eb" data-ic="down"></span>Trazer dados do Minhas Contas</button>
+    <button class="it" data-act="export"><span class="ic" style="--c:#16a34a" data-ic="sheet"></span>Exportar mês para planilha</button>
+    <button class="it" data-act="icsDlg"><span class="ic" style="--c:#dc2626" data-ic="cal"></span>Avisos no Calendário</button>
+    <button class="it" data-act="backup"><span class="ic" style="--c:#64748b" data-ic="save"></span>Backup e restaurar</button>
+    <a class="it" href="../minhas-contas/"><span class="ic" style="--c:#2563eb" data-ic="wallet"></span>Abrir o Minhas Contas</a>
+    <div class="gl">Ajuda</div>
+    <button class="it" data-act="help"><span class="ic" style="--c:#0ea5e9" data-ic="help"></span>Como usar</button>
+    <p class="foot">Seus dados ficam só neste aparelho, neste navegador.</p>
+  </aside>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(12,10,9,.5);display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+.ov[hidden]{display:none}
+.dlg{width:100%;max-width:520px;background:var(--bg);border:1px solid var(--bd);border-radius:20px;padding:20px;max-height:88vh;overflow:auto;animation:up .22s ease}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media(min-width:600px){.ov{align-items:center}}
+.dlg h2{font-size:19px;margin-bottom:14px}
+.f{display:block;margin-bottom:14px}.f>span{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px}
+.f textarea{min-height:90px;font-size:13px;font-family:ui-monospace,monospace}
+.amt{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:10px 0 16px;border-bottom:1px solid var(--bd);margin-bottom:16px}
+.amt span{font-size:22px;font-weight:600;color:var(--mf)}
+.amt input{width:7ch;border:0;background:none;font-size:44px;font-weight:700;text-align:center;letter-spacing:-.02em;padding:0;outline:none}
+.amt input::placeholder{color:var(--bd)}
+.days{display:flex;gap:8px;align-items:center}.days .btn{flex:none}.days input{flex:1;min-height:40px;padding:6px 10px;border:1px solid var(--bd);border-radius:11px;background:var(--bg);font-size:16px}
+.days .btn[aria-pressed=true]{border-color:var(--pr);color:var(--pr)}
+.kinds{display:grid;gap:8px;margin-bottom:14px}
+.kd{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border:2px solid var(--bd);border-radius:14px;background:var(--bg);cursor:pointer}
+.kd[aria-pressed=true]{border-color:var(--pr);background:color-mix(in srgb,var(--pr) 7%,var(--bg))}
+.kd b{display:block;font-size:15px}.kd small{color:var(--mf);font-size:13px}
+.note{font-size:13px;color:var(--mf);margin:0 0 12px}
+.err{color:var(--de);font-size:14px;margin:0 0 8px;min-height:1em}
+.dF{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}.dF .sp{flex:1}
+.acts6{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ab{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border:1px solid var(--bd);border-radius:16px;background:var(--bg);cursor:pointer;text-align:left}
+.ab b{font-size:15px}.ab small{color:var(--mf);font-size:13px;line-height:1.35}
+.sugs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sg{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);font-size:14px;cursor:pointer}
+.help h3{font-size:15px;margin:14px 0 2px}.help p{margin:0;font-size:14px;color:var(--mf)}
+</style>
+<div class="ov" id="ov" hidden><form class="dlg" id="dlg" novalidate><h2 id="dT"></h2><div id="dB"></div><p class="err" id="dE"></p><div class="dF" id="dF"></div></form></div>
+
+<style>
+.ob{position:fixed;inset:0;z-index:10;background:var(--page);overflow:auto;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.obi{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.dots{display:flex;gap:6px;justify-content:center;margin-bottom:24px}.dots i{width:8px;height:8px;border-radius:99px;background:var(--bd);transition:width .2s}.dots i.on{width:22px;background:var(--pr)}
+.ob h2{font-size:clamp(26px,7vw,32px);line-height:1.15;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.ob p.lead{color:var(--mf);margin:0 0 22px;font-size:16px}
+.ob .grow{flex:1}
+.ob .foot{display:grid;gap:10px;margin-top:24px}
+.ob .btn{min-height:52px;font-size:16px}
+.ob .amt{background:var(--bg);border:1px solid var(--bd);border-radius:18px;margin:0}
+.ob .hero-logo{width:96px;height:96px;margin:24px auto;display:block;filter:drop-shadow(0 12px 24px rgba(234,88,12,.35))}
+.tips{display:grid;gap:12px}.tips div{display:flex;gap:14px;align-items:center;background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:14px}
+.tips b{display:block}.tips small{color:var(--mf);font-size:14px}
+</style>
+<div class="ob" id="ob" hidden><div class="obi" id="obi"></div></div>
+<div class="ob" id="pf" hidden><form class="obi" id="pff" novalidate></form></div>
+
+<script>
+{
+const KEY='meu-carro-v1',TK='meu-carro-tema';
+const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const $=id=>document.getElementById(id);
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const idx=k=>+k.slice(0,4)*12+ +k.slice(5,7)-1;
+const keyOf=i=>Math.floor(i/12)+'-'+pad(i%12+1);
+const short=k=>MS[+k.slice(5,7)-1]+'/'+k.slice(0,4);
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return ymd(d)};
+const curKey=today().slice(0,7);
+const brl=n=>n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>{v=String(v).trim().replace(/[R$\s]/g,'');if(!v)return NaN;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');const n=parseFloat(v);return isFinite(n)?Math.round(n*100)/100:NaN};
+const int=v=>{const n=Number(String(v).trim());return Number.isInteger(n)?n:NaN};
+const kmVal=v=>{v=String(v).replace(/\D/g,'');return v?int(v):0};
+const toIn=n=>n.toFixed(2).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tot=a=>a.reduce((s,x)=>s+x.amount,0);
+const monLong=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('pt-BR',{month:'long'});
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const okDate=d=>/^\d{4}-\d{2}-\d{2}$/.test(d);
+const fmtD=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
+const kmF=n=>Math.round(n).toLocaleString('pt-BR')+' km';
+
+const IC={
+ fuel:['#f59e0b','<path d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.83a2 2 0 0 0-.59-1.42L18 5"/>'],
+ wrench:['#ea580c','<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>'],
+ cash:['#16a34a','<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>'],
+ car:['#57534e','<path d="M19 17h2v-4l-2-5H5l-2 5v4h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6M3 13h18"/>'],
+ gauge:['#0ea5e9','<path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'],
+ cal:['#3b82f6','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>'],
+ shield:['#16a34a','<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z"/>'],
+ doc:['#8b5cf6','<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5M9 13h6M9 17h6"/>'],
+ tag:['#64748b','<path d="M12 2H2v10l9.29 9.29a1 1 0 0 0 1.41 0l8.59-8.59a1 1 0 0 0 0-1.41Z"/><circle cx="7" cy="7" r="1.5"/>'],
+ wash:['#06b6d4','<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05Z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>'],
+ park:['#6366f1','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>'],
+ alert:['#dc2626','<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>'],
+ check:['#15803d','<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>'],
+ down:['#2563eb','<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'],
+ save:['#64748b','<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>'],
+ sheet:['#16a34a','<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5M8 13h8M8 17h8M12 11v8"/>'],
+ help:['#0ea5e9','<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'],
+ wallet:['#2563eb','<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'],
+ search:['#64748b','<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>']
+};
+const svg=i=>`<svg viewBox="0 0 24 24">${IC[i][1]}</svg>`;
+const av=(i,c)=>`<span class="ic" style="--c:${c||IC[i][0]}" aria-hidden="true">${svg(i)}</span>`;
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=svg(e.dataset.ic));
+const billIc=b=>/seguro/i.test(b.name)?'shield':/ipva|licenci|document|multa/i.test(b.name)?'doc':/parcela|financ|presta/i.test(b.name)||b.kind==='parcela'?'car':'cal';
+const otherIc=d=>/lav/i.test(d)?'wash':/estacion|park/i.test(d)?'park':/multa|ipva|licenci/i.test(d)?'doc':'tag';
+const USE={trabalho:'Trabalho dela',uber:'Uber',lazer:'Lazer'};
+
+function migrate(d){
+  if(!d||typeof d!=='object'||typeof d.months!=='object'||!Array.isArray(d.bills))return null;
+  d.v=1;d.car=d.car||{name:'',partner:'',km:0};d.plans=Array.isArray(d.plans)?d.plans:[];d.todos=Array.isArray(d.todos)?d.todos:[];
+  d.imported=Array.isArray(d.imported)?d.imported:[];d.created=d.created||curKey;d.since=d.since||Date.now();
+  Object.values(d.months).forEach(m=>{m.paid=m.paid||{};m.logs=m.logs||[];m.uber=m.uber||[]});
+  return d;
+}
+const fresh=()=>({v:1,car:{name:'',partner:'',km:0},bills:[],months:{},plans:[],todos:[],imported:[],created:curKey,since:Date.now(),onboarded:false});
+let S=null;
+try{S=migrate(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+if(!S)S=fresh();
+const save=()=>{let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}$('warn').hidden=ok};
+let K=curKey,tab='inicio',query='',filt='tudo';
+const mon=k=>{k=k||K;return S.months[k]||(S.months[k]={paid:{},logs:[],uber:[]})};
+const atHist=(h,k)=>{let a=h[0]?h[0].amount:0;for(const x of h)if(x.from<=k)a=x.amount;return a};
+const setHist=(h,k,a)=>{const n=h.filter(x=>x.from<k);n.push({from:k,amount:a});return n};
+const amt=(b,k)=>atHist(b.hist,k);
+const act=(b,k)=>(!b.until||k<b.until)&&(b.kind==='parcela'?k>=b.start&&idx(k)-idx(b.start)<b.total:b.kind==='anual'?k>=b.from&&+k.slice(5,7)===+b.month:k>=b.from);
+const partner=()=>S.car.partner||'Namorada';
+const carName=()=>S.car.name||'Meu carro';
+const kmNow=()=>{let m=+S.car.km||0;Object.values(S.months).forEach(x=>x.logs.forEach(l=>{if(l.km>m)m=l.km}));return m};
+
+function calc(k){
+  const m=S.months[k]||{paid:{},logs:[],uber:[]},bills=S.bills.filter(b=>act(b,k));
+  const billTot=bills.reduce((s,b)=>s+amt(b,k),0),paid=bills.filter(b=>m.paid[b.id]).reduce((s,b)=>s+amt(b,k),0);
+  const L=m.logs,gas=L.filter(x=>x.type==='gas'),man=L.filter(x=>x.type==='manut'),oth=L.filter(x=>x.type==='outro');
+  const mine=billTot+tot(L.filter(x=>x.who==='eu')),theirs=tot(L.filter(x=>x.who==='ela')),total=billTot+tot(L);
+  const covered=billTot+tot(L.filter(x=>x.who==='eu'&&(x.type!=='gas'||x.use==='uber')));
+  const ub=tot(m.uber),ukm=m.uber.reduce((s,x)=>s+(+x.km||0),0),uh=m.uber.reduce((s,x)=>s+(+x.hours||0),0),ubKm=tot(m.uber.filter(x=>x.km>0)),ubH=tot(m.uber.filter(x=>x.hours>0)),gasUber=tot(gas.filter(x=>x.use==='uber'));
+  const use={trabalho:0,uber:0,lazer:0};gas.forEach(x=>use[x.use]=(use[x.use]||0)+x.amount);
+  return{m,bills,billTot,paid,gas,man,oth,mine,theirs,total,covered,ub,ukm,uh,ubKm,ubH,gasUber,use,saldo:ub-covered};
+}
+function status(b,m,k){
+  if(m.paid[b.id])return{t:'Paga',c:'o',o:9};
+  if(k<curKey)return{t:'Não paga',c:'n',o:0};
+  if(k>curKey||!b.due)return null;
+  const d=new Date().getDate(),due=+b.due;
+  if(due<d)return{t:'Atrasada',c:'n',o:0};
+  if(due===d)return{t:'Vence hoje',c:'w',o:1};
+  if(due-d<=5)return{t:`Vence em ${due-d} ${due-d===1?'dia':'dias'}`,c:'w',o:2};
+  return null;
+}
+const byDue=(a,b)=>(+a.due||99)-(+b.due||99)||a.name.localeCompare(b.name);
+function planInfo(p){
+  const kn=kmNow();let leftKm=null,leftDays=null,nextDate=null,frac=0;
+  if(p.everyKm){leftKm=(+p.lastKm||0)+ +p.everyKm-kn;frac=Math.max(frac,(kn-(+p.lastKm||0))/p.everyKm)}
+  if(p.everyMonths&&p.lastDate){const d=new Date(p.lastDate+'T12:00');d.setMonth(d.getMonth()+ +p.everyMonths);nextDate=ymd(d);leftDays=Math.ceil((d-new Date())/864e5);
+    const tot0=(d-new Date(p.lastDate+'T12:00'))/864e5;frac=Math.max(frac,1-leftDays/tot0)}
+  const late=(leftKm!=null&&leftKm<=0)||(leftDays!=null&&leftDays<=0),soon=!late&&((leftKm!=null&&leftKm<=1000)||(leftDays!=null&&leftDays<=30));
+  const parts=[];if(leftKm!=null)parts.push(leftKm>0?`faltam ${kmF(leftKm)}`:`passou ${kmF(-leftKm)}`);if(leftDays!=null)parts.push(leftDays>0?`ou até ${fmtD(nextDate)}`:`venceu em ${fmtD(nextDate)}`);
+  return{leftKm,leftDays,nextDate,late,soon,frac:Math.min(Math.max(frac,0),1),txt:parts.join(' ')};
+}
+function kmStats(){
+  const all=[];Object.values(S.months).forEach(m=>m.logs.forEach(x=>{if(x.type==='gas'&&x.km>0)all.push(x)}));
+  all.sort((a,b)=>a.km-b.km);
+  const kml=[];for(let i=1;i<all.length;i++){const d=all[i].km-all[i-1].km;if(d>0&&all[i].liters>0)kml.push(d/all[i].liters)}
+  let cpk=null;if(all.length>=2){const d=all[all.length-1].km-all[0].km;if(d>0)cpk=tot(all.slice(1))/d}
+  const lit=Object.values(S.months).flatMap(m=>m.logs.filter(x=>x.type==='gas'&&x.liters>0)),ppl=lit.length?tot(lit)/lit.reduce((s,x)=>s+x.liters,0):null;
+  const l5=kml.slice(-5);return{n:all.length,kml:l5.length?l5.reduce((a,b)=>a+b,0)/l5.length:null,cpk,ppl};
+}
+const tick='<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>';
+const empty=(i,t,x,a,l)=>`<div class="empty">${av(i)}<b>${t}</b>${x}${a?`<br><button type="button" class="btn p" data-act="${a}">${l}</button>`:''}</div>`;
+const hbRow=(l,v,max,col)=>`<div class="hb" style="--c:${col}"><span class="dot">${esc(l)}</span><div class="t"><i style="width:${max?v/max*100:0}%"></i></div><b>${brl(v)}</b></div>`;
+
+function billRow(b,c,mode){
+  const a=amt(b,K),st=status(b,c.m,K),p=!!c.m.paid[b.id],bits=[];
+  if(b.kind==='parcela')bits.push(`Parcela ${idx(K)-idx(b.start)+1} de ${b.total}`);if(b.kind==='anual')bits.push('Anual');
+  if(b.due&&!(st&&st.c!=='o'))bits.push('Vence dia '+esc(b.due));
+  const pill=st&&st.c!=='o'?`<span class="pill ${st.c}">${st.t}</span>`:'';
+  if(mode==='pay')return `<div class="row" tabindex="0" data-act="editBill" data-id="${esc(b.id)}">${av(billIc(b))}<div class="n"><b>${esc(b.name)}</b><small>${pill}<b style="display:inline;color:var(--fg);font-weight:600">${brl(a)}</b>${bits.length?' · '+bits.join(' · '):''}</small></div><button type="button" class="btn s pay" data-act="toggle" data-id="${esc(b.id)}">Pagar</button></div>`;
+  return `<div class="row${p?' done':''}" tabindex="0" data-act="editBill" data-id="${esc(b.id)}">${av(billIc(b))}<div class="n"><b>${esc(b.name)}</b><small>${pill}${bits.join(' · ')}</small></div><div class="v">${brl(a)}</div><button type="button" class="chk" role="checkbox" aria-checked="${p}" aria-label="Marcar ${esc(b.name)} como paga" data-act="toggle" data-id="${esc(b.id)}">${tick}</button></div>`;
+}
+const logTitle=x=>x.type==='gas'?'Gasolina · '+(USE[x.use]||''):x.desc;
+const logIc=x=>x.type==='gas'?'fuel':x.type==='manut'?'wrench':otherIc(x.desc||'');
+function logRow(x,withYear){
+  const P=esc(partner()),d=withYear?fmtD(x.date):x.date.slice(8)+'/'+x.date.slice(5,7);
+  if(x.t==='uber')return `<div class="row" tabindex="0" data-act="editLog" data-t="uber" data-id="${esc(x.id)}" data-k="${x.date.slice(0,7)}">${av('cash')}<div class="n"><b>Ganho Uber</b><small>${d}${x.km?' · '+kmF(x.km)+' rodados':''}${x.hours?' · '+String(x.hours).replace('.',',')+' h':''}</small></div><div class="v plus">+${brl(x.amount)}</div></div>`;
+  return `<div class="row" tabindex="0" data-act="editLog" data-t="log" data-id="${esc(x.id)}" data-k="${x.date.slice(0,7)}">${av(logIc(x))}<div class="n"><b>${esc(logTitle(x))}</b><small>${d} · ${x.who==='eu'?'você pagou':P+' pagou'}${x.liters?' · '+String(x.liters).replace('.',',')+' L':''}${x.km?' · '+kmF(x.km):''}</small></div><div class="v${x.who==='eu'?'':' muted'}">${brl(x.amount)}</div></div>`;
+}
+
+function render(){
+  const c=calc(K),m=mon(),ml=monLong(K),P=partner();
+  $('carTitle').textContent=carName();
+  $('monLbl').textContent=cap(ml)+' de '+K.slice(0,4);$('nowBtn').hidden=K===curKey;
+  // hero
+  const oth=tot(c.man)+tot(c.oth),gt=tot(c.gas),base=c.total||1;
+  $('hero').innerHTML=`<div class="lbl">Custo do carro em ${ml}</div><div class="big">${brl(c.total)}</div><div class="chip">Você ${brl(c.mine)} · ${esc(P)} ${brl(c.theirs)}</div>
+   <div class="bar"><i style="width:${c.billTot/base*100}%;background:#fff"></i><i style="width:${gt/base*100}%;background:#fbbf24"></i><i style="width:${oth/base*100}%;background:#fb923c"></i></div>
+   <div class="leg"><span style="--k:#fff">Contas ${brl(c.billTot)}</span><span style="--k:#fbbf24">Gasolina ${brl(gt)}</span><span style="--k:#fb923c">Manutenção e outros ${brl(oth)}</span></div>
+   <div class="hsep"><div class="crow"><span>O Uber cobriu</span><b>${c.covered?Math.round(Math.min(c.ub/c.covered,1)*100):(c.ub?100:0)}% do que ele paga</b></div></div>`;
+  // alerts
+  const al=[];
+  c.bills.forEach(b=>{const st=status(b,c.m,K);if(st&&(st.c==='n'||st.c==='w'))al.push(`<div class="row" tabindex="0" data-act="editBill" data-id="${esc(b.id)}">${av(st.c==='n'?'alert':'cal',st.c==='n'?'#dc2626':'#f59e0b')}<div class="n"><b>${esc(b.name)}</b><small><span class="pill ${st.c}">${st.t}</span>${brl(amt(b,K))}</small></div></div>`)});
+  S.plans.forEach(p=>{const i=planInfo(p);if(i.late||i.soon)al.push(`<div class="row" tabindex="0" data-act="editPlan" data-id="${esc(p.id)}">${av(i.late?'alert':'wrench',i.late?'#dc2626':'#f59e0b')}<div class="n"><b>${esc(p.name)}</b><small><span class="pill ${i.late?'n':'w'}">${i.late?'Na hora de fazer':'Em breve'}</span>${esc(i.txt)}</small></div></div>`)});
+  $('alerts').innerHTML=al.length?al.join(''):`<div class="row" style="cursor:default">${av('check')}<div class="n"><b>Tudo em dia</b><small>Nenhuma conta atrasada nem manutenção perto do prazo.</small></div></div>`;
+  // bills mini
+  const unpaid=c.bills.filter(b=>!c.m.paid[b.id]).sort((a,b)=>((status(a,c.m,K)||{o:5}).o-(status(b,c.m,K)||{o:5}).o)||byDue(a,b));
+  $('billsMini').innerHTML=!c.bills.length?empty('cal','Nenhuma conta neste mês','Parcela, seguro, IPVA e licenciamento aparecem aqui.','addBill','Adicionar conta'):unpaid.length?unpaid.map(b=>billRow(b,c,'pay')).join(''):empty('check','Tudo pago neste mês',`${c.bills.length} ${c.bills.length===1?'conta':'contas'}, total de ${brl(c.billTot)}.`);
+  // gas
+  $('gasCard').innerHTML=c.gas.length?`<div class="crow"><span>Total no mês</span><b>${brl(gt)}</b></div><div class="sub">Para que</div>${[['trabalho','#ec4899'],['uber','#16a34a'],['lazer','#8b5cf6']].map(([u,col])=>hbRow(USE[u],c.use[u]||0,gt,col)).join('')}<div class="sub">Quem pagou</div>${hbRow('Você',tot(c.gas.filter(x=>x.who==='eu')),gt,'#ea580c')}${hbRow(P,tot(c.gas.filter(x=>x.who==='ela')),gt,'#ec4899')}`
+    :empty('fuel','Nenhum abastecimento neste mês',`Lance sempre que você ou ${esc(P)} colocarem gasolina.`,'addGas','Abastecer');
+  $('pfCard').innerHTML=`<div class="hd"><h2>Abastecimentos de ${esc(P)}</h2></div><p class="small muted" style="margin:0 0 12px">${esc(P)} preenche um formulário no celular e te manda pelo WhatsApp. Você copia a mensagem e cola aqui.</p><div class="two"><button type="button" class="btn" data-act="pfLink">Enviar link</button><button type="button" class="btn p" data-act="paste">Colar mensagem</button></div>`;
+  const ks=kmStats();
+  $('kmCard').innerHTML=`<div class="grid">${[['Km atual',kmNow()?kmF(kmNow()):'Não informado'],['Km por litro',ks.kml?ks.kml.toFixed(1).replace('.',',')+' km/l':'Sem dados'],['Gasolina por km',ks.cpk!=null?brl(ks.cpk):'Sem dados'],['Preço médio do litro',ks.ppl?brl(ks.ppl):'Sem dados']].map(([l,v])=>`<div class="stat"><p>${l}</p><b>${v}</b></div>`).join('')}</div>${ks.n<2?'<p class="small muted" style="margin:10px 2px 0">Ao abastecer, anote o km do painel e os litros. A partir do segundo registro aparecem o consumo e o custo por km. Fica mais certo se você encher o tanque.</p>':''}`;
+  $('mcCard').innerHTML=`<div class="crow"><span>Seus gastos com o carro</span><b>${brl(c.mine)}</b></div><div class="crow"><span>Ganhos do Uber</span><b class="okc">+${brl(c.ub)}</b></div><div class="crow"><span>Resultado no seu bolso</span><b class="${c.ub-c.mine<0?'neg':'okc'}">${c.ub-c.mine<0?'-':'+'}${brl(Math.abs(c.ub-c.mine))}</b></div><button type="button" class="btn p w" data-act="mcCopy" style="margin-top:12px">Copiar resumo para o Minhas Contas</button><p class="small muted" style="margin:8px 2px 0">Depois, no Minhas Contas, toque em Colar resumo do carro. Pode mandar de novo sempre que o mês mudar: o valor do mês é substituído.</p>`;
+  const fr=[];
+  for(let i=1;i<=6;i++){const k=keyOf(idx(K)+i),pk=keyOf(idx(K)+i-1),bs=S.bills.filter(b=>act(b,k)),v=bs.reduce((s,b)=>s+amt(b,k),0),ch=[];
+    S.bills.forEach(b=>{if(b.kind!=='parcela')return;const a1=act(b,pk),a2=act(b,k),a3=act(b,keyOf(idx(k)+1));if(a2&&!a1)ch.push('começa '+b.name);if(a2&&!a3)ch.push('última parcela');if(a1&&!a2)ch.push('sem '+b.name)});
+    bs.filter(b=>b.kind==='anual').forEach(b=>ch.push(b.name+' '+brl(amt(b,k))));
+    fr.push(`<div class="fc"><div><b>${cap(monLong(k))}</b>${ch.length?`<small>${esc(ch.join(' · '))}</small>`:''}</div><span>${brl(v)}</span></div>`)}
+  $('fcast').innerHTML=fr.join('');
+  renderBk();renderHist();renderMan();renderUber(c);renderBills(c);
+}
+function renderBk(){
+  const now=Date.now(),lb=S.lastBackup||0,has=S.bills.length>0||Object.values(S.months).some(m=>m.logs.length||m.uber.length);
+  const show=has&&now-lb>7*864e5&&now-(S.since||now)>3*864e5&&now>(S.bkSnooze||0);$('bkCard').hidden=!show;if(!show)return;
+  $('bkCard').innerHTML=`<div style="display:flex;gap:12px;align-items:center">${av('save','#f59e0b')}<div style="flex:1"><b>Hora de fazer backup</b><div class="small muted">${lb?`Último backup há ${Math.floor((now-lb)/864e5)} dias.`:'Você ainda não fez nenhum backup.'} Os dados ficam só neste aparelho.</div></div></div><div class="two" style="margin-top:12px"><button type="button" class="btn" data-act="bkLater">Depois</button><button type="button" class="btn p" data-act="backup">Fazer backup</button></div>`;
+}
+function allItems(k){const m=S.months[k];if(!m)return[];return[...m.logs.map(x=>Object.assign({t:'log'},x)),...m.uber.map(x=>Object.assign({t:'uber'},x))]}
+function renderHist(){
+  const F=[['tudo','Tudo'],['gas','Gasolina'],['manut','Manutenção'],['outro','Outros'],['uber','Uber']];
+  $('filt').innerHTML=F.map(([v,l])=>`<button type="button" data-act="filt" data-v="${v}" aria-pressed="${filt===v}">${l}</button>`).join('');
+  const pass=x=>filt==='tudo'||(filt==='uber'?x.t==='uber':x.t==='log'&&x.type===filt);
+  let items;
+  if(query){const q=query.toLowerCase();items=Object.keys(S.months).flatMap(allItems).filter(x=>pass(x)&&((x.t==='uber'?'uber ganho':logTitle(x)+' '+(x.desc||''))+' '+fmtD(x.date)).toLowerCase().includes(q))}
+  else items=allItems(K).filter(pass);
+  items.sort((a,b)=>b.date.localeCompare(a.date));
+  const sp=items.filter(x=>x.t==='log'),gn=items.filter(x=>x.t==='uber');
+  $('histSum').textContent=items.length?`${items.length} ${items.length===1?'lançamento':'lançamentos'}${sp.length?' · gastos '+brl(tot(sp)):''}${gn.length?' · Uber '+brl(tot(gn)):''}`:'';
+  if(query){$('histList').innerHTML=items.length?items.slice(0,200).map(x=>logRow(x,true)).join(''):empty('search','Nada encontrado','Tente outra palavra.');return}
+  const byD={};items.forEach(x=>(byD[x.date]=byD[x.date]||[]).push(x));
+  $('histList').innerHTML=Object.keys(byD).sort().reverse().map(d=>`<div class="grp"><span>${d===today()?'Hoje':d===yesterday()?'Ontem':d.slice(8)+'/'+d.slice(5,7)}</span></div>`+byD[d].map(x=>logRow(x)).join('')).join('')||empty('fuel','Nada lançado neste mês','Toque em Lançar para registrar gasolina, manutenção ou ganho do Uber.','quick','Lançar');
+}
+function renderMan(){
+  const kn=kmNow();$('kmNow').textContent=kn?kmF(kn):'Não informado';
+  $('plans').innerHTML=S.plans.length?S.plans.map(p=>{const i=planInfo(p);return `<div class="plan" tabindex="0" data-act="editPlan" data-id="${esc(p.id)}"><div class="p1">${av('wrench')}<div class="n"><b>${esc(p.name)}</b><span class="small muted">A cada ${[p.everyKm?kmF(p.everyKm):'',p.everyMonths?p.everyMonths+' meses':''].filter(Boolean).join(' ou ')}</span></div>${i.late?'<span class="pill n">Fazer agora</span>':i.soon?'<span class="pill w">Em breve</span>':''}</div><div class="pbar"><i class="${i.late?'n':i.soon?'w':''}" style="width:${i.frac*100}%"></i></div><div class="small muted">${esc(i.txt)}</div></div>`}).join('')
+    :empty('wrench','Nenhuma manutenção periódica','Cadastre a troca de óleo, a revisão e o que mais tem prazo. O app avisa quando estiver perto. Confira os prazos no manual do carro.','addPlan','Adicionar');
+  $('todos').innerHTML=S.todos.length?S.todos.map(t=>`<div class="row" tabindex="0" data-act="editTodo" data-id="${esc(t.id)}">${av('wrench','#f59e0b')}<div class="n"><b>${esc(t.name)}</b><small>Toque para editar ou marcar como feita</small></div><div class="v">${t.est?brl(t.est):''}</div></div>`).join('')+`<div class="crow" style="margin-top:8px"><span class="muted">Total previsto</span><b>${brl(S.todos.reduce((s,t)=>s+(t.est||0),0))}</b></div>`
+    :'<p class="small muted" style="margin:4px 2px">Anote o que o carro vai precisar, como pneus ou freios, e quanto deve custar. Assim você sabe quanto juntar.</p>';
+  const done=Object.values(S.months).flatMap(m=>m.logs.filter(x=>x.type==='manut')).sort((a,b)=>b.date.localeCompare(a.date));
+  $('manHist').innerHTML=done.length?done.slice(0,20).map(x=>logRow(Object.assign({t:'log'},x),true)).join(''):'<p class="small muted" style="margin:4px 2px">As manutenções que você lançar aparecem aqui, com data e km.</p>';
+}
+function renderUber(c){
+  let goal='';
+  if(K===curKey&&c.saldo<0){const dl=new Date(+K.slice(0,4),+K.slice(5),0).getDate()-new Date().getDate()+1,wk=Math.max(1,Math.ceil(dl/7)),t0=new Date(),mo=ymd(new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()-((t0.getDay()+6)%7)));
+    goal=`<div class="hsep"><div class="crow"><span>Meta por semana até o fim do mês</span><b>${brl(-c.saldo/wk)}</b></div><div class="crow"><span>Feito nesta semana</span><b>${brl(tot(c.m.uber.filter(u=>u.date>=mo)))}</b></div></div>`}
+  const pct=c.covered?Math.round(Math.min(c.ub/c.covered,1)*100):(c.ub?100:0);
+  $('uberHero').classList.toggle('bad',c.saldo<0&&(c.covered>0));
+  $('uberHero').innerHTML=`<div class="lbl">Uber em ${monLong(K)}</div><div class="big">${brl(c.ub)}</div><div class="chip">${!c.covered&&!c.ub?'Lance os ganhos para acompanhar':c.saldo>=0?`Sobrou ${brl(c.saldo)} depois de pagar o carro`:`Faltam ${brl(-c.saldo)} para cobrir o carro`}</div>
+   <div class="bar"><i style="width:${pct}%;background:#fff"></i></div><div class="crow"><span>Custos que o Uber paga</span><b>${brl(c.covered)}</b></div><div class="crow"><span>Cobriu</span><b>${pct}%</b></div>${goal}
+   <p class="small" style="margin:8px 0 0;opacity:.75">Contas do carro, manutenção e outros que você pagou, e a gasolina do Uber.</p>`;
+  const st=[['Por km rodado',c.ukm?brl(c.ubKm/c.ukm):'Anote os km'],['Por hora',c.uh?brl(c.ubH/c.uh):'Anote as horas'],['Km rodados',c.ukm?kmF(c.ukm):'0 km'],['Horas',c.uh?String(Math.round(c.uh*10)/10).replace('.',',')+' h':'0 h'],['Gasolina do Uber',brl(c.gasUber)],['Depois da gasolina',brl(c.ub-c.gasUber)]];
+  $('uberStats').innerHTML=st.map(([l,v])=>`<div class="stat"><p>${l}</p><b>${v}</b></div>`).join('');
+  $('uberList').innerHTML=c.m.uber.length?[...c.m.uber].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>logRow(Object.assign({t:'uber'},x))).join(''):empty('cash','Nenhum ganho neste mês','Lance o que você fez rodando, com km e horas se quiser ver o ganho por km e por hora.','addUber','Lançar ganho');
+}
+function renderBills(c){
+  const fut=S.bills.filter(b=>b.kind==='parcela'&&b.start>K&&!(b.until&&b.until<=b.start));
+  const unpaid=c.bills.filter(b=>!c.m.paid[b.id]).sort(byDue),paid=c.bills.filter(b=>c.m.paid[b.id]).sort(byDue);
+  let h='';
+  if(unpaid.length)h+=`<div class="grp"><span>A pagar</span><span>${brl(c.billTot-c.paid)}</span></div>`+unpaid.map(b=>billRow(b,c)).join('');
+  if(paid.length)h+=`<div class="grp"><span>Pagas</span><span>${brl(c.paid)}</span></div>`+paid.map(b=>billRow(b,c)).join('');
+  if(fut.length)h+=`<div class="grp"><span>Começam depois</span></div>`+fut.map(b=>`<div class="row" tabindex="0" data-act="editBill" data-id="${esc(b.id)}">${av(billIc(b))}<div class="n"><b>${esc(b.name)}</b><small>Começa em ${short(b.start)}${b.due?', vence dia '+esc(b.due):''} · ${b.total} parcelas</small></div><div class="v muted">${brl(amt(b,b.start))}</div></div>`).join('');
+  $('billList').innerHTML=h||empty('cal','Nenhuma conta do carro','Adicione a parcela do financiamento, o seguro, o IPVA e o licenciamento.','addBill','Adicionar conta');
+}
+
+let onSave=null,onDel=null,snap=null,tTimer=null,undoSnap=null;
+function toast(msg,undo){$('toastT').textContent=msg;$('undoBtn').hidden=!undo;undoSnap=undo||null;$('toast').classList.add('on');clearTimeout(tTimer);tTimer=setTimeout(()=>$('toast').classList.remove('on'),5000)}
+function change(msg,fn){const prev=JSON.stringify(S);fn();save();render();toast(msg,prev)}
+function open(title,body,sv,del,delLbl,saveLbl){
+  $('dT').textContent=title;$('dB').innerHTML=body;$('dE').textContent='';onSave=sv;onDel=del||null;snap=JSON.stringify(S);
+  $('dF').innerHTML=(del?`<button type="button" class="btn d" data-act="del">${delLbl||'Excluir'}</button>`:'')+'<span class="sp"></span><button type="button" class="btn" data-act="close">'+(sv?'Cancelar':'Fechar')+'</button>'+(sv?`<button type="submit" class="btn p">${saveLbl||'Salvar'}</button>`:'');
+  $('ov').hidden=false;$('dlg').scrollTop=0;const f=$('dB').querySelector('[data-focus]');if(f)f.focus();
+}
+const close=()=>{$('ov').hidden=true;onSave=onDel=null};
+const fail=t=>{$('dE').textContent=t;return false};
+const fv=n=>$('dlg').elements[n];
+const defDate=()=>K===curKey?today():K+'-01';
+const dateField=d=>`<div class="f"><span>Data</span><div class="days"><button type="button" class="btn s" data-act="day" data-d="${today()}" aria-pressed="${d===today()}">Hoje</button><button type="button" class="btn s" data-act="day" data-d="${yesterday()}" aria-pressed="${d===yesterday()}">Ontem</button><input name="date" type="date" value="${esc(d)}"></div></div>`;
+const segBtns=(n,cur,opts)=>`<input type="hidden" name="${n}" value="${esc(cur)}"><div class="seg" style="grid-template-columns:repeat(${opts.length},minmax(0,1fr))">${opts.map(([v,l])=>`<button type="button" data-act="opt" data-n="${n}" data-v="${v}" aria-pressed="${v===cur}">${esc(l)}</button>`).join('')}</div>`;
+const amtField=v=>`<label class="amt"><span>R$</span><input name="amount" inputmode="decimal" placeholder="0,00" value="${v?toIn(v):''}" data-focus aria-label="Valor"></label>`;
+const monthSel=(n,sel)=>{let o='';for(let i=idx(K)+24;i>=idx(K)-60;i--){const k=keyOf(i);o+=`<option value="${k}"${k===sel?' selected':''}>${short(k)}</option>`}return `<select name="${n}">${o}</select>`};
+const ml=()=>monLong(K);
+
+function quick(){
+  const o=[['addGas','fuel','Abastecer','Gasolina, de você ou dela'],['addManut','wrench','Manutenção','Revisão, óleo, pneus, peças'],['addOther','tag','Outro gasto','Lavagem, estacionamento, multa'],['addUber','cash','Ganho Uber','Quanto você fez rodando'],['kmDlg','gauge','Atualizar km','O que está no painel'],['addBill','cal','Conta','Parcela, seguro, IPVA']];
+  open('O que você quer lançar?',`<div class="acts6">${o.map(([a,i,t,s])=>`<button type="button" class="ab" data-act="${a}">${av(i)}<span><b>${t}</b><br><small>${s}</small></span></button>`).join('')}</div>`);
+}
+function gasDlg(id,k){
+  const m=mon(k||K),x=m.logs.find(e=>e.id===id)||{amount:0,who:'eu',use:'uber',liters:0,km:0,date:defDate()},P=partner();
+  open(id?'Editar abastecimento':'Abastecimento',`${amtField(x.amount)}
+   <div class="f"><span>Quem pagou</span>${segBtns('who',x.who,[['eu','Você'],['ela',P]])}</div>
+   <div class="f"><span>Para que</span>${segBtns('use',x.use,[['trabalho','Trabalho dela'],['uber','Uber'],['lazer','Lazer']])}</div>
+   <div class="two"><label class="f"><span>Litros (opcional)</span><input name="liters" inputmode="decimal" value="${x.liters?toIn(x.liters):''}" placeholder="0,00"></label><label class="f"><span>Km no painel (opcional)</span><input name="km" inputmode="numeric" value="${x.km||''}" placeholder="${kmNow()||'Ex.: 72500'}"></label></div>
+   ${dateField(x.date)}`,
+  ()=>{const a=num(fv('amount').value),date=fv('date').value,lt=fv('liters').value.trim(),l=lt?num(lt):0,km=kmVal(fv('km').value);
+    if(!(a>0))return fail('Digite o valor.');if(!okDate(date))return fail('Escolha a data.');if(!(l>=0))return fail('Litros inválido.');
+    m.logs=m.logs.filter(e=>e.id!==id);mon(date.slice(0,7)).logs.push({id:id||uid(),type:'gas',amount:a,who:fv('who').value,use:fv('use').value,liters:l,km,date});
+    return id?'Abastecimento atualizado':`Abastecimento de ${brl(a)} lançado`},
+  id&&(()=>{m.logs=m.logs.filter(e=>e.id!==id);return 'Abastecimento excluído'}));
+}
+function manutDlg(id,k,pre){
+  const m=mon(k||K),x=m.logs.find(e=>e.id===id)||Object.assign({type:'manut',amount:0,desc:'',who:'eu',km:0,date:defDate(),plan:''},pre||{}),P=partner();
+  open(id?(x.type==='manut'?'Editar manutenção':'Editar gasto'):x.type==='manut'?'Manutenção':'Outro gasto',`${amtField(x.amount)}
+   <div class="f"><span>Tipo</span>${segBtns('type',x.type,[['manut','Manutenção'],['outro','Outro gasto']])}</div>
+   <label class="f"><span>Descrição</span><input name="desc" value="${esc(x.desc)}" autocomplete="off" placeholder="Ex.: Troca de óleo, lavagem, estacionamento"></label>
+   ${S.plans.length?`<label class="f" data-only="manut"><span>Conta como manutenção periódica? (opcional)</span><select name="plan"><option value="">Não</option>${S.plans.map(p=>`<option value="${esc(p.id)}"${x.plan===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label>`:''}
+   <div class="f"><span>Quem pagou</span>${segBtns('who',x.who,[['eu','Você'],['ela',P]])}</div>
+   <label class="f"><span>Km no painel (opcional)</span><input name="km" inputmode="numeric" value="${x.km||''}" placeholder="${kmNow()||'Ex.: 72500'}"></label>
+   ${dateField(x.date)}`,
+  ()=>{const a=num(fv('amount').value),date=fv('date').value,type=fv('type').value,desc=fv('desc').value.trim()||(type==='manut'?'Manutenção':'Outro gasto'),km=kmVal(fv('km').value),plan=type==='manut'&&fv('plan')?fv('plan').value:'';
+    if(!(a>0))return fail('Digite o valor.');if(!okDate(date))return fail('Escolha a data.');
+    m.logs=m.logs.filter(e=>e.id!==id);mon(date.slice(0,7)).logs.push({id:id||uid(),type,amount:a,desc,who:fv('who').value,km,date,plan});
+    if(plan){const p=S.plans.find(q=>q.id===plan);if(p&&date>=(p.lastDate||'')){p.lastDate=date;p.lastKm=km||kmNow()}}
+    if(pre&&pre.todo)S.todos=S.todos.filter(t=>t.id!==pre.todo);
+    return id?'Lançamento atualizado':`${desc} lançado`},
+  id&&(()=>{m.logs=m.logs.filter(e=>e.id!==id);return 'Lançamento excluído'}));
+  syncOnly();
+}
+function syncOnly(){const t=fv('type');if(!t)return;$('dB').querySelectorAll('[data-only]').forEach(e=>e.hidden=!e.dataset.only.split(' ').includes(t.value))}
+function uberDlg(id,k){
+  const m=mon(k||K),x=m.uber.find(e=>e.id===id)||{amount:0,km:0,hours:0,date:defDate()};
+  open(id?'Editar ganho Uber':'Ganho Uber',`${amtField(x.amount)}
+   <div class="two"><label class="f"><span>Km rodados (opcional)</span><input name="km" inputmode="numeric" value="${x.km||''}" placeholder="Ex.: 120"></label><label class="f"><span>Horas (opcional)</span><input name="hours" inputmode="decimal" value="${x.hours?String(x.hours).replace('.',','):''}" placeholder="Ex.: 4,5"></label></div>
+   ${dateField(x.date)}
+   <p class="note">Pode lançar por dia ou por semana. Com km e horas o app mostra quanto você ganha por km e por hora.</p>`,
+  ()=>{const a=num(fv('amount').value),date=fv('date').value,ht=fv('hours').value.trim(),h=ht?num(ht):0;
+    if(!(a>0))return fail('Digite o valor.');if(!okDate(date))return fail('Escolha a data.');if(!(h>=0))return fail('Horas inválido.');
+    m.uber=m.uber.filter(e=>e.id!==id);mon(date.slice(0,7)).uber.push({id:id||uid(),amount:a,km:kmVal(fv('km').value),hours:h,date});
+    return id?'Ganho atualizado':`Ganho de ${brl(a)} lançado`},
+  id&&(()=>{m.uber=m.uber.filter(e=>e.id!==id);return 'Ganho excluído'}));
+}
+const KINDS=[['mensal','Todo mês','Como o seguro pago mensalmente.'],['parcela','Parcelada','Tem fim, como o financiamento.'],['anual','Uma vez por ano','Como IPVA e licenciamento.']];
+function syncKind(){const v=fv('kind').value;$('dB').querySelectorAll('[data-only]').forEach(e=>e.hidden=!e.dataset.only.split(' ').includes(v));$('aLbl').textContent=v==='parcela'?'Valor da parcela (R$)':'Valor (R$)'}
+function billDlg(id){
+  const b=S.bills.find(x=>x.id===id)||{name:'',kind:'mensal',due:'',hist:[{from:'0000-00',amount:0}]};
+  open(id?'Editar conta':'Nova conta do carro',`<label class="f"><span>Nome</span><input name="name" value="${esc(b.name)}" autocomplete="off" placeholder="Ex.: Parcela do carro, Seguro, IPVA" ${id?'':'data-focus'}></label>
+   ${id?'':`<div class="sugs">${['Parcela do carro','Seguro','IPVA','Licenciamento'].map(n=>`<button type="button" class="sg" data-act="sugBill" data-n="${n}">${n}</button>`).join('')}</div>`}
+   <input type="hidden" name="kind" value="${b.kind}">
+   <div class="f"><span>Tipo</span><div class="kinds">${KINDS.map(([k,t,s])=>`<button type="button" class="kd" data-act="kind" data-k="${k}" aria-pressed="${b.kind===k}"><span><b>${t}</b><small>${s}</small></span></button>`).join('')}</div></div>
+   <label class="f"><span id="aLbl">Valor (R$)</span><input name="amount" inputmode="decimal" value="${id?toIn(amt(b,K)):''}" placeholder="0,00"></label>
+   <div class="two" data-only="parcela"><label class="f"><span>Mês da 1ª parcela</span>${monthSel('pstart',b.start||keyOf(idx(K)+1))}</label><label class="f"><span>Total de parcelas</span><input name="total" inputmode="numeric" value="${b.total||''}" placeholder="Ex.: 60"></label></div>
+   <label class="f" data-only="anual"><span>Mês do pagamento</span><select name="amonth">${MS.map((n,i)=>`<option value="${i+1}"${+(b.month||+K.slice(5,7))===i+1?' selected':''}>${cap(new Date(2026,i,1).toLocaleDateString('pt-BR',{month:'long'}))}</option>`).join('')}</select></label>
+   <label class="f"><span>Dia do vencimento (opcional)</span><input name="due" inputmode="numeric" value="${esc(b.due||'')}" placeholder="Ex.: 5"></label>
+   <p class="note">${id?`Mudanças de valor valem a partir de ${short(K)}. Os meses anteriores não mudam.`:`A conta entra a partir de ${short(K)}.`}</p>`,
+  ()=>{const name=fv('name').value.trim(),kind=fv('kind').value,a=num(fv('amount').value),d=fv('due').value.trim();
+    if(!name)return fail('Digite o nome.');if(!(a>=0))return fail('Digite o valor.');if(d&&!(int(d)>=1&&int(d)<=31))return fail('O dia deve ser de 1 a 31.');
+    let start,total,month;
+    if(kind==='parcela'){total=int(fv('total').value);start=fv('pstart').value;if(!(total>=1&&total<=480))return fail('Digite o total de parcelas.')}
+    if(kind==='anual')month=+fv('amonth').value;
+    if(id){Object.assign(b,{name,kind,due:d,start,total,month});if(amt(b,K)!==a)b.hist=setHist(b.hist,K,a);if(b.from>K)b.from=K}
+    else S.bills.push({id:uid(),name,kind,due:d,start,total,month,from:K,hist:[{from:'0000-00',amount:a}]});
+    return id?'Conta atualizada':`${name} adicionada`},
+  id&&(()=>{const first=b.kind==='parcela'?b.start:b.from;if(first>=K)S.bills=S.bills.filter(x=>x.id!==id);else b.until=K;
+    Object.entries(S.months).forEach(([k,m])=>{if(k>=K)delete m.paid[id]});return `${b.name} excluída a partir de ${short(K)}`}));
+  syncKind();
+}
+function kmDlg(){
+  open('Km atual',`<label class="amt"><input name="km" inputmode="numeric" value="${kmNow()||''}" placeholder="72500" data-focus aria-label="Km" style="width:8ch"><span>km</span></label><p class="note" style="text-align:center">O número que aparece no painel do carro.</p>`,
+  ()=>{const k=kmVal(fv('km').value);if(!(k>0))return fail('Digite o km.');if(k<kmNow()&&!fv('km').dataset.ok){fv('km').dataset.ok=1;return fail(`É menor que o último registro (${kmF(kmNow())}). Toque em Salvar de novo para confirmar.`)}
+    S.car.km=k;if(k<kmNow()){Object.values(S.months).forEach(m=>m.logs.forEach(l=>{if(l.km>k)l.km=0}))}return 'Km atualizado'},null,null,'Salvar');
+}
+const PSUG=[['Troca de óleo',10000,12],['Revisão',10000,12],['Rodízio e alinhamento',10000,''],['Filtro do ar-condicionado',15000,12],['Fluido de freio','',24]];
+function planDlg(id){
+  const p=S.plans.find(x=>x.id===id)||{name:'',everyKm:'',everyMonths:'',lastKm:kmNow()||'',lastDate:today()};
+  open(id?'Manutenção periódica':'Nova manutenção periódica',`<label class="f"><span>Nome</span><input name="name" value="${esc(p.name)}" autocomplete="off" placeholder="Ex.: Troca de óleo" ${id?'':'data-focus'}></label>
+   ${id?'':`<div class="sugs">${PSUG.map(([n,k,mo])=>`<button type="button" class="sg" data-act="sugPlan" data-n="${n}" data-k="${k}" data-m="${mo}">${n}</button>`).join('')}</div><p class="note">As sugestões preenchem prazos comuns. Confira os do seu carro no manual.</p>`}
+   <div class="two"><label class="f"><span>A cada quantos km</span><input name="everyKm" inputmode="numeric" value="${p.everyKm||''}" placeholder="Ex.: 10000"></label><label class="f"><span>Ou a cada quantos meses</span><input name="everyMonths" inputmode="numeric" value="${p.everyMonths||''}" placeholder="Ex.: 12"></label></div>
+   <div class="sub">Última vez que foi feita</div>
+   <div class="two"><label class="f"><span>Km</span><input name="lastKm" inputmode="numeric" value="${p.lastKm||''}" placeholder="Ex.: 71662"></label><label class="f"><span>Data</span><input name="lastDate" type="date" value="${esc(p.lastDate||'')}"></label></div>`,
+  ()=>{const name=fv('name').value.trim(),ek=kmVal(fv('everyKm').value),em=kmVal(fv('everyMonths').value),lk=kmVal(fv('lastKm').value),ld=fv('lastDate').value;
+    if(!name)return fail('Digite o nome.');if(!ek&&!em)return fail('Informe o prazo em km, em meses ou nos dois.');if(ek&&!lk)return fail('Informe o km da última vez.');if(em&&!okDate(ld))return fail('Informe a data da última vez.');
+    const o={name,everyKm:ek||0,everyMonths:em||0,lastKm:lk,lastDate:okDate(ld)?ld:''};
+    if(id)Object.assign(p,o);else S.plans.push(Object.assign({id:uid()},o));return id?'Manutenção atualizada':`${name} adicionada`},
+  id&&(()=>{S.plans=S.plans.filter(x=>x.id!==id);return 'Manutenção periódica excluída'}));
+  if(id)$('dB').insertAdjacentHTML('beforeend',`<button type="button" class="btn w p" data-act="planDone" data-id="${esc(id)}" style="margin-bottom:8px">Fiz agora, lançar o gasto</button>`);
+}
+function todoDlg(id){
+  const t=S.todos.find(x=>x.id===id)||{name:'',est:0};
+  open(id?'Manutenção pendente':'Nova manutenção pendente',`<label class="f"><span>O que precisa fazer</span><input name="name" value="${esc(t.name)}" autocomplete="off" placeholder="Ex.: Trocar pneus" ${id?'':'data-focus'}></label>
+   ${id?'':`<div class="sugs">${['Freios','Pneus',"Bomba d'água",'Coxins','Bateria','Amortecedores'].map(n=>`<button type="button" class="sg" data-act="sugName" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`}
+   <label class="f"><span>Valor previsto (R$, opcional)</span><input name="est" inputmode="decimal" value="${t.est?toIn(t.est):''}" placeholder="0,00"></label>
+   ${id?`<button type="button" class="btn w p" data-act="todoDone" data-id="${esc(id)}" style="margin-bottom:8px">Já fiz, lançar o gasto</button>`:''}`,
+  ()=>{const name=fv('name').value.trim(),e=fv('est').value.trim(),est=e?num(e):0;if(!name)return fail('Digite o que precisa fazer.');if(!(est>=0))return fail('Valor inválido.');
+    if(id)Object.assign(t,{name,est});else S.todos.push({id:uid(),name,est});return id?'Pendência atualizada':`${name} adicionado`},
+  id&&(()=>{S.todos=S.todos.filter(x=>x.id!==id);return 'Pendência excluída'}));
+}
+function carCfg(){
+  open('Dados do carro',`<label class="f"><span>Carro</span><input name="cname" value="${esc(S.car.name)}" autocomplete="off" placeholder="Ex.: Onix Plus 2021"></label>
+   <label class="f"><span>Quem mais usa o carro</span><input name="partner" value="${esc(S.car.partner)}" autocomplete="off" placeholder="Ex.: o nome da sua namorada"></label>`,
+  ()=>{S.car.name=fv('cname').value.trim();S.car.partner=fv('partner').value.trim();return 'Dados do carro salvos'});
+}
+
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=c=>{let b=c.replace(/-/g,'+').replace(/_/g,'/');while(b.length%4)b+='=';return JSON.parse(decodeURIComponent(escape(atob(b))))};
+const PFU={trabalho:'Trabalho',lazer:'Lazer',uber:'Uber'};
+function importCodes(txt){
+  const re=/MC1\.([A-Za-z0-9_-]+)/g;let mm,n=0,dup=0;
+  while((mm=re.exec(txt))){let o;try{o=b64d(mm[1])}catch(e){continue}const key=o.i+':'+o.a;
+    if(!(+o.a>0)||!okDate(o.d))continue;if(S.imported.includes(key)){dup++;continue}
+    mon(o.d.slice(0,7)).logs.push({id:uid(),type:'gas',amount:+o.a,who:'ela',use:PFU[o.u]?o.u:'trabalho',liters:+o.l||0,km:+o.k||0,date:o.d});S.imported.push(key);n++}
+  S.imported=S.imported.slice(-300);return{n,dup};
+}
+function pasteDlg(){
+  open('Colar mensagem',`<p class="note">Copie a mensagem que ${esc(partner())} mandou no WhatsApp e cole aqui. Pode colar várias de uma vez.</p>
+   <button type="button" class="btn w" data-act="pasteClip" style="margin-bottom:12px">Colar da área de transferência</button>
+   <label class="f"><span>Mensagem</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>`,
+  ()=>{const r=importCodes(fv('imp').value);if(!r.n)return fail(r.dup?'Esse abastecimento já foi lançado.':'Não achei nenhum código na mensagem.');
+    return `${r.n} ${r.n===1?'abastecimento lançado':'abastecimentos lançados'}${r.dup?', repetidos ignorados':''}`},null,null,'Lançar');
+}
+function fromMC(d){
+  if(!d||!Array.isArray(d.fixed)||typeof d.months!=='object')return null;
+  const bills=d.fixed.filter(f=>f.car&&f.kind!=='limite'),ids=new Set(bills.map(f=>f.id));let nl=0,nu=0;
+  bills.forEach(f=>{if(S.bills.some(b=>b.id===f.id))return;S.bills.push({id:f.id,name:f.name,kind:f.kind==='fixa'?'mensal':f.kind,due:f.due||'',start:f.start,total:f.total,month:f.month,from:f.from||'0000-00',until:f.until,hist:f.hist&&f.hist.length?f.hist:[{from:'0000-00',amount:0}]})});
+  Object.entries(d.months).forEach(([k,m])=>{const t=mon(k);
+    (m.car||[]).forEach(x=>{if(t.logs.some(y=>y.id===x.id))return;t.logs.push({id:x.id,type:x.type,amount:x.amount,who:x.who||'eu',use:x.use,liters:x.liters||0,km:x.km||0,desc:x.desc||'',date:x.date});nl++});
+    (m.uber||[]).forEach(x=>{if(t.uber.some(y=>y.id===x.id))return;t.uber.push({id:x.id,amount:x.amount,km:x.km||0,hours:0,date:x.date});nu++});
+    Object.keys(m.paid||{}).forEach(id=>{if(ids.has(id))t.paid[id]=true})});
+  (d.carTodo||[]).forEach(t=>{if(!S.todos.some(x=>x.id===t.id))S.todos.push({id:t.id,name:t.name,est:t.est||0})});
+  if(d.car){S.car.name=S.car.name||d.car.name||'';S.car.partner=S.car.partner||d.car.partner||''}
+  (d.imported||[]).forEach(x=>{if(!S.imported.includes(x))S.imported.push(x)});
+  const ks=Object.keys(d.months).sort();if(ks[0]&&ks[0]<S.created)S.created=ks[0];
+  return{nb:bills.length,nl,nu};
+}
+function importMC(){
+  open('Trazer dados do Minhas Contas',`<p class="note">No Minhas Contas, abra o menu, toque em Backup e restaurar e depois em Copiar texto. Volte aqui e cole. Vêm as contas do carro, os abastecimentos, as manutenções, os ganhos do Uber e as pendências. Nada é apagado no Minhas Contas.</p>
+   <button type="button" class="btn w" data-act="pasteClip" style="margin-bottom:12px">Colar da área de transferência</button>
+   <label class="f"><span>Backup do Minhas Contas</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>`,
+  ()=>{let d;try{d=JSON.parse(fv('imp').value.trim())}catch(e){return fail('Esse texto não é um backup do Minhas Contas.')}
+    const r=fromMC(d);if(!r)return fail('Esse texto não é um backup do Minhas Contas.');S.onboarded=true;
+    return `Trazidos: ${r.nb} ${r.nb===1?'conta':'contas'}, ${r.nl} ${r.nl===1?'gasto':'gastos'} e ${r.nu} ${r.nu===1?'ganho':'ganhos'} do Uber`},null,null,'Trazer');
+}
+function mcCopy(t){
+  const c=calc(K),o={k:K,c:Math.round(c.mine*100)/100,u:Math.round(c.ub*100)/100};
+  const msg=`Resumo do carro, ${short(K)}\nSeus gastos: ${brl(o.c)}\nUber: ${brl(o.u)}\n\nCódigo para o Minhas Contas: MCR1.${b64e(o)}`;
+  const no=()=>{open('Resumo do carro',`<p class="note">Não deu para copiar sozinho. Selecione o texto abaixo e copie.</p><label class="f"><textarea readonly>${esc(msg)}</textarea></label>`)};
+  try{navigator.clipboard.writeText(msg).then(()=>toast('Resumo copiado. Agora cole no Minhas Contas'),no)}catch(e){no()}
+}
+function pfRender(){
+  const F=$('pff');F.dataset.i=uid();
+  F.innerHTML=`<svg class="hero-logo" style="width:72px;height:72px;margin:8px auto 18px" aria-hidden="true"><use href="#logo"/></svg>
+  <h2 style="text-align:center">Abastecimento do carro</h2><p class="lead" style="text-align:center">Preencha e envie pelo WhatsApp. O lançamento entra direto no app.</p>
+  <label class="amt"><span>R$</span><input name="amount" inputmode="decimal" placeholder="0,00" aria-label="Valor"></label>
+  <input type="hidden" name="use" value="trabalho">
+  <div class="f" style="margin-top:16px"><span>Para que</span><div class="seg">${Object.entries(PFU).map(([v,l])=>`<button type="button" data-pf="use" data-v="${v}" aria-pressed="${v==='trabalho'}">${l}</button>`).join('')}</div></div>
+  <div class="two"><label class="f"><span>Litros (opcional)</span><input name="liters" inputmode="decimal" placeholder="0,00"></label><label class="f"><span>Km no painel (opcional)</span><input name="km" inputmode="numeric" placeholder="Ex.: 72500"></label></div>
+  <label class="f"><span>Data</span><input name="date" type="date" value="${today()}"></label>
+  <p class="err" id="pfErr"></p><div class="grow"></div>
+  <div class="foot"><button type="button" class="btn p" data-pf="send">Enviar pelo WhatsApp</button><button type="button" class="btn" data-pf="copy">Copiar mensagem</button><button type="button" class="btn g" data-pf="new">Novo abastecimento</button></div>`;
+}
+function pfMsg(){
+  const F=$('pff').elements,a=num(F.amount.value),d=F.date.value,lt=F.liters.value.trim(),l=lt?num(lt):0,k=kmVal(F.km.value);
+  if(!(a>0)){$('pfErr').textContent='Digite o valor.';return null}if(!okDate(d)){$('pfErr').textContent='Escolha a data.';return null}if(!(l>=0)){$('pfErr').textContent='Litros inválido.';return null}
+  $('pfErr').textContent='';const o={i:$('pff').dataset.i,a,u:F.use.value,l:l||0,k,d};
+  return `Abastecimento do carro\nValor: ${brl(a)}\nPara: ${PFU[o.u]}${l?'\nLitros: '+toIn(l):''}${k?'\nKm: '+k.toLocaleString('pt-BR'):''}\nData: ${d.split('-').reverse().join('/')}\n\nCódigo para o app: MC1.${b64e(o)}`;
+}
+function pfClick(t){
+  const F=$('pff').elements,w=t.dataset.pf;
+  if(w==='use'){F.use.value=t.dataset.v;$('pff').querySelectorAll('[data-pf=use]').forEach(b=>b.setAttribute('aria-pressed',b===t));return}
+  if(w==='new'){pfRender();return}
+  const msg=pfMsg();if(!msg)return;
+  if(w==='send')location.href='https://wa.me/?text='+encodeURIComponent(msg);
+  if(w==='copy'){const no=()=>t.textContent='Não deu para copiar';try{navigator.clipboard.writeText(msg).then(()=>t.textContent='Copiado. Agora cole no WhatsApp',no)}catch(e){no()}}
+}
+function download(name,text,type){
+  const blob=new Blob([text],{type});
+  try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+}
+function exportCSV(){
+  const c=calc(K),m=c.m,n=v=>toIn(v),q=s=>'"'+String(s).replace(/"/g,'""')+'"',L=[];
+  L.push([carName(),cap(ml())+' de '+K.slice(0,4)].map(q).join(';'),'');
+  L.push(['Resumo','Valor'].map(q).join(';'));
+  [['Contas do carro',c.billTot],['Gasolina',tot(c.gas)],['Manutenção',tot(c.man)],['Outros',tot(c.oth)],['Total do carro',c.total],['Pago por você',c.mine],['Pago por '+partner(),c.theirs],['Ganhos Uber',c.ub]].forEach(([l,v])=>L.push(q(l)+';'+n(v)));
+  L.push('',['Conta','Valor','Vencimento','Situação'].map(q).join(';'));
+  c.bills.forEach(b=>L.push([q(b.name),n(amt(b,K)),q(b.due||''),q(m.paid[b.id]?'Paga':'A pagar')].join(';')));
+  L.push('',['Data','Lançamento','Quem pagou','Litros','Km','Valor'].map(q).join(';'));
+  [...m.logs].sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>L.push([q(fmtD(x.date)),q(logTitle(x)),q(x.who==='eu'?'Você':partner()),q(x.liters?toIn(x.liters):''),q(x.km||''),n(x.amount)].join(';')));
+  if(m.uber.length){L.push('',['Data','Ganho Uber','Km','Horas','Valor'].map(q).join(';'));m.uber.forEach(u=>L.push([q(fmtD(u.date)),q('Uber'),q(u.km||''),q(u.hours||''),n(u.amount)].join(';')))}
+  download(`meu-carro-${K}.csv`,'\ufeff'+L.join('\r\n'),'text/csv;charset=utf-8');toast('Planilha de '+ml()+' gerada');
+}
+function buildICS(al){
+  const e2=x=>String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const dt=(y,m,d)=>`${y}${pad(m)}${pad(d)}`,dim=(y,m)=>new Date(y,m,0).getDate();
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const td=new Date(),ty=td.getFullYear(),tm=td.getMonth()+1,tday=td.getDate();
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Meu Carro//PT-BR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Meu Carro'];
+  S.bills.filter(b=>!b.until&&+b.due>0).forEach(b=>{
+    const day=+b.due,bym=day>28?'-1':String(day),occ=(yy,mm)=>Math.min(day,dim(yy,mm));let y,m,rule;
+    if(b.kind==='anual'){y=ty;m=+b.month;if(m<tm||(m===tm&&occ(y,m)<tday))y++;rule=`FREQ=YEARLY;BYMONTH=${m};BYMONTHDAY=${bym}`}
+    else if(b.kind==='parcela'){let sk=b.start>curKey?b.start:curKey;if(sk===curKey&&occ(+sk.slice(0,4),+sk.slice(5,7))<tday)sk=keyOf(idx(sk)+1);
+      const cnt=b.total-(idx(sk)-idx(b.start));if(cnt<=0)return;y=+sk.slice(0,4);m=+sk.slice(5,7);rule=`FREQ=MONTHLY;COUNT=${cnt};BYMONTHDAY=${bym}`}
+    else{y=ty;m=tm;if(occ(y,m)<tday){m++;if(m>12){m=1;y++}}rule=`FREQ=MONTHLY;BYMONTHDAY=${bym}`}
+    const d=occ(y,m),e=new Date(y,m-1,d+1),val=amt(b,y+'-'+pad(m));
+    L.push('BEGIN:VEVENT',`UID:${b.id}@meu-carro`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${dt(y,m,d)}`,`DTEND;VALUE=DATE:${dt(e.getFullYear(),e.getMonth()+1,e.getDate())}`,`RRULE:${rule}`,`SUMMARY:${e2('Pagar '+b.name+' ('+brl(val)+')')}`,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e2('Vence '+b.name)}`,`TRIGGER:${al==='same'?'PT9H':'-PT15H'}`,'END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');return L.join('\r\n');
+}
+function icsDlg(){
+  const n=S.bills.filter(b=>!b.until&&+b.due>0).length;
+  open('Avisos no Calendário',`<p class="note">Cria no Calendário do iPhone um evento para cada conta do carro com dia de vencimento, com alerta. Contas com dia de vencimento: ${n}.</p>
+   <div class="f"><span>Quando avisar</span>${segBtns('alert','prev',[['prev','Dia anterior, 9h'],['same','No dia, 9h']])}</div>
+   <div class="two"><button type="button" class="btn p" data-act="icsGo" data-m="open">Abrir no Calendário</button><button type="button" class="btn" data-act="icsGo" data-m="share">Salvar arquivo</button></div>
+   <p class="note" style="margin-top:12px">Se o primeiro botão não abrir o Calendário, use Salvar arquivo, salve em Arquivos e toque no arquivo. Se mudar valores ou datas, apague os eventos antigos e gere de novo.</p>`);
+}
+function backup(){
+  open('Backup e restaurar',`<p class="note">Seus dados ficam só neste aparelho. Guarde um backup de vez em quando, e sempre antes de trocar de celular.</p>
+   <div class="two" style="margin-bottom:16px"><button type="button" class="btn" data-act="dlBackup">Salvar arquivo</button><button type="button" class="btn" data-act="copy">Copiar texto</button></div>
+   <textarea readonly id="bOut" hidden>${esc(JSON.stringify(S))}</textarea>
+   <label class="f"><span>Restaurar de um arquivo</span><input type="file" id="bFile" accept=".json,application/json,text/plain"></label>
+   <label class="f"><span>Ou cole o texto do backup</span><textarea name="imp" placeholder="Cole aqui"></textarea></label>
+   <p class="note">Restaurar substitui todos os dados atuais.</p>`,
+  ()=>{const t=fv('imp').value.trim();if(!t)return fail('Escolha um arquivo ou cole o texto do backup.');let d;try{d=migrate(JSON.parse(t))}catch(e){d=null}
+    if(!d)return fail('Esse backup não é do Meu Carro. Para trazer do Minhas Contas, use a opção no menu.');d.onboarded=true;S=d;return 'Backup restaurado'},null,null,'Restaurar');
+}
+function help(){
+  open('Como usar',`<div class="help">
+   <h3>Início</h3><p>Quanto o carro custou no mês, quanto foi seu e quanto foi de ${esc(partner())}, avisos, contas a pagar, gasolina e consumo.</p>
+   <h3>Lançar</h3><p>Toque no + no topo: abastecimento, manutenção, outro gasto, ganho do Uber, km ou conta.</p>
+   <h3>Abastecimentos de ${esc(partner())}</h3><p>Toque em Enviar link no Início. Ela preenche e manda pelo WhatsApp. Você copia a mensagem e toca em Colar mensagem.</p>
+   <h3>Manutenção</h3><p>Cadastre o que tem prazo, como a troca de óleo, com km e meses. O app avisa quando estiver perto. Ao lançar a manutenção, escolha qual foi para o prazo recomeçar.</p>
+   <h3>Uber</h3><p>Lance os ganhos com km e horas. O app mostra quanto você ganha por km e por hora e quanto falta para o Uber cobrir o carro.</p>
+   <h3>Minhas Contas</h3><p>No fim do mês, toque em Copiar resumo para o Minhas Contas e cole lá. Só a sua parte entra no Minhas Contas.</p>
+   <h3>Errou algo?</h3><p>Depois de salvar, pagar ou excluir, aparece um aviso com o botão Desfazer.</p></div>`);
+}
+
+let ob=0;
+function obRender(){
+  const dots=`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i===ob?'on':''}"></i>`).join('')}</div>`;let h='';
+  if(ob===0)h=`${dots}<svg class="hero-logo" aria-hidden="true"><use href="#logo"/></svg><h2 style="text-align:center">Bem-vindo ao Meu Carro</h2><p class="lead" style="text-align:center">Gasolina, manutenção, contas e Uber do seu carro num lugar só.</p><div class="grow"></div><div class="foot"><button class="btn p" data-ob="mc">Já uso o Minhas Contas</button><button class="btn" data-ob="next">Começar do zero</button><button class="btn g" data-ob="restore">Tenho um backup do Meu Carro</button></div>`;
+  if(ob===1)h=`${dots}<h2>Sobre o carro</h2><p class="lead">Dá para mudar depois no menu.</p><label class="f"><span>Carro</span><input id="obName" placeholder="Ex.: Onix Plus 2021" value="${esc(S.car.name)}"></label><label class="f"><span>Quem mais usa o carro (opcional)</span><input id="obPartner" placeholder="Ex.: o nome da sua namorada" value="${esc(S.car.partner)}"></label><label class="f"><span>Km atual no painel</span><input id="obKm" inputmode="numeric" placeholder="Ex.: 72500" value="${kmNow()||''}"></label><div class="grow"></div><div class="foot"><button class="btn p" data-ob="next">Continuar</button><button class="btn g" data-ob="back">Voltar</button></div>`;
+  if(ob===2)h=`${dots}<h2>Contas do carro</h2><p class="lead">Preencha o que tiver. O resto você adiciona depois na aba Contas.</p>
+   <div class="sub">Financiamento</div><div class="two"><label class="f"><span>Valor da parcela</span><input id="obPv" inputmode="decimal" placeholder="0,00"></label><label class="f"><span>Dia do vencimento</span><input id="obPd" inputmode="numeric" placeholder="Ex.: 5"></label></div>
+   <div class="two"><label class="f"><span>Mês da 1ª parcela</span>${monthSel('obPs',keyOf(idx(curKey)+1)).replace('<select name="obPs"','<select id="obPs"')}</label><label class="f"><span>Total de parcelas</span><input id="obPt" inputmode="numeric" placeholder="Ex.: 60"></label></div>
+   <div class="sub">Seguro</div><div class="two"><label class="f"><span>Valor por mês</span><input id="obSv" inputmode="decimal" placeholder="0,00"></label><label class="f"><span>Dia do vencimento</span><input id="obSd" inputmode="numeric" placeholder="Ex.: 15"></label></div>
+   <p class="err" id="obErr"></p><div class="grow"></div><div class="foot"><button class="btn p" data-ob="next">Continuar</button><button class="btn g" data-ob="back">Voltar</button></div>`;
+  if(ob===3)h=`${dots}<h2>Tudo pronto</h2><p class="lead">Três coisas para lembrar:</p><div class="tips"><div>${av('fuel')}<span><b>Toque no + para lançar</b><small>Abastecimento, manutenção, Uber ou km, em poucos segundos.</small></span></div><div>${av('wrench')}<span><b>Cadastre a troca de óleo</b><small>Na aba Manutenção. O app avisa quando estiver perto do km ou da data.</small></span></div><div>${av('wallet')}<span><b>Mande o resumo para o Minhas Contas</b><small>No Início, toque em Copiar resumo e cole lá.</small></span></div></div><div class="grow"></div><div class="foot"><button class="btn p" data-ob="done">Ir para o app</button></div>`;
+  $('obi').innerHTML=h;$('ob').scrollTop=0;
+}
+function obGo(a){
+  if(a==='next'){
+    if(ob===1){S.car.name=$('obName').value.trim();S.car.partner=$('obPartner').value.trim();const k=kmVal($('obKm').value);if(k)S.car.km=k}
+    if(ob===2){const err=t=>{$('obErr').textContent=t;return false},vd=x=>!x||(int(x)>=1&&int(x)<=31),add=[];
+      if($('obPv').value.trim()){const a2=num($('obPv').value),tt=int($('obPt').value),d=$('obPd').value.trim();if(!(a2>0))return err('Valor da parcela inválido.');if(!(tt>=1&&tt<=480))return err('Preencha o total de parcelas.');if(!vd(d))return err('O dia deve ser de 1 a 31.');
+        add.push({id:uid(),name:'Parcela do carro',kind:'parcela',due:d,start:$('obPs').value,total:tt,from:curKey,hist:[{from:'0000-00',amount:a2}]})}
+      if($('obSv').value.trim()){const a2=num($('obSv').value),d=$('obSd').value.trim();if(!(a2>0))return err('Valor do seguro inválido.');if(!vd(d))return err('O dia deve ser de 1 a 31.');
+        add.push({id:uid(),name:'Seguro',kind:'mensal',due:d,from:curKey,hist:[{from:'0000-00',amount:a2}]})}
+      S.bills.push(...add)}
+    ob++;save();obRender();
+  }
+  else if(a==='back'){ob--;obRender()}
+  else if(['done','restore','mc'].includes(a)){S.onboarded=true;save();$('ob').hidden=true;K=curKey;render();if(a==='restore')backup();if(a==='mc')importMC()}
+}
+
+const root=document.documentElement;let th='auto',vt=null;try{th=localStorage.getItem(TK)||'auto'}catch(e){}
+if(th==='auto')vt=root.dataset.theme||null;
+function applyTheme(){if(th==='light'||th==='dark')root.dataset.theme=th;else if(vt)root.dataset.theme=vt;else delete root.dataset.theme;document.querySelectorAll('.dr .seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===th))}
+const themeObs=new MutationObserver(()=>{if(th==='light'||th==='dark'){if(root.dataset.theme!==th)root.dataset.theme=th}else vt=root.dataset.theme||null});
+themeObs.observe(root,{attributes:true,attributeFilter:['data-theme']});
+const drawer=on=>{$('dw').classList.toggle('on',on);$('dw').setAttribute('aria-hidden',!on)};
+const TABS=['inicio','historico','manutencao','uber','contas'];
+const goTab=t=>{tab=t;document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));TABS.forEach(p=>$('p-'+p).hidden=p!==t);window.scrollTo(0,0)};
+const press=(sel,el)=>$('dB').querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b===el));
+
+document.addEventListener('click',e=>{
+  const q2=e.target.closest('[data-pf]');if(q2){pfClick(q2);return}
+  const o=e.target.closest('[data-ob]');if(o){obGo(o.dataset.ob);return}
+  const t=e.target.closest('[data-act],[data-tab],[data-go]');if(!t)return;
+  if(t.dataset.tab){goTab(t.dataset.tab);return}
+  if(t.dataset.go&&!t.dataset.act){goTab(t.dataset.go);return}
+  const a=t.dataset.act,id=t.dataset.id;
+  if(a==='theme'){th=t.dataset.v;try{localStorage.setItem(TK,th)}catch(err){}applyTheme();return}
+  if(t.closest('.dr')||a==='menuClose')drawer(false);
+  if(a==='menu')drawer(true);
+  else if(a==='quick')quick();
+  else if(a==='today'){K=curKey;render()}
+  else if(a==='prev'){K=keyOf(idx(K)-1);render()}
+  else if(a==='next'){K=keyOf(idx(K)+1);render()}
+  else if(a==='toggle'){e.stopPropagation();const b=S.bills.find(x=>x.id===id),m=mon(),was=!!m.paid[id];change(was?`${b.name} voltou para a pagar`:`${b.name} marcada como paga`,()=>{was?delete m.paid[id]:m.paid[id]=true})}
+  else if(a==='addGas')gasDlg();else if(a==='addManut')manutDlg();else if(a==='addOther')manutDlg(null,null,{type:'outro'});else if(a==='addUber')uberDlg();
+  else if(a==='addBill')billDlg();else if(a==='editBill')billDlg(id);else if(a==='kmDlg')kmDlg();
+  else if(a==='addPlan')planDlg();else if(a==='editPlan')planDlg(id);else if(a==='addTodo')todoDlg();else if(a==='editTodo')todoDlg(id);
+  else if(a==='editLog'){const k=t.dataset.k;if(t.dataset.t==='uber')uberDlg(id,k);else{const x=mon(k).logs.find(e2=>e2.id===id);if(x&&x.type==='gas')gasDlg(id,k);else manutDlg(id,k)}}
+  else if(a==='todoDone'){const td=S.todos.find(x=>x.id===id);close();manutDlg(null,null,{desc:td.name,amount:td.est||0,todo:td.id})}
+  else if(a==='planDone'){const p=S.plans.find(x=>x.id===id);close();manutDlg(null,null,{desc:p.name,plan:p.id,km:kmNow()})}
+  else if(a==='sugName')fv('name').value=t.dataset.n;
+  else if(a==='sugBill'){fv('name').value=t.dataset.n;const k=t.dataset.n==='Parcela do carro'?'parcela':/IPVA|Licenc/.test(t.dataset.n)?'anual':'mensal';fv('kind').value=k;press('.kd',$('dB').querySelector(`.kd[data-k="${k}"]`));syncKind()}
+  else if(a==='sugPlan'){fv('name').value=t.dataset.n;fv('everyKm').value=t.dataset.k;fv('everyMonths').value=t.dataset.m}
+  else if(a==='kind'){fv('kind').value=t.dataset.k;press('.kd',t);syncKind()}
+  else if(a==='opt'){const n=t.dataset.n,v=t.dataset.v;fv(n).value=v;$('dB').querySelectorAll(`[data-act=opt][data-n="${n}"]`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+    if(n==='type')syncOnly();if(n==='use')fv('use').dataset.touched=1;
+    if(n==='who'&&fv('use')&&!fv('use').dataset.touched){const u=v==='ela'?'trabalho':'uber';fv('use').value=u;$('dB').querySelectorAll('[data-act=opt][data-n="use"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===u))}}
+  else if(a==='day'){fv('date').value=t.dataset.d;press('.days .btn',t)}
+  else if(a==='filt'){filt=t.dataset.v;renderHist()}
+  else if(a==='carCfg')carCfg();else if(a==='importMC')importMC();else if(a==='backup')backup();else if(a==='help')help();else if(a==='export')exportCSV();else if(a==='icsDlg')icsDlg();
+  else if(a==='icsGo'){const txt=buildICS(fv('alert').value);if(t.dataset.m==='open')location.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(txt);else download('meu-carro-vencimentos.ics',txt,'text/calendar')}
+  else if(a==='paste')pasteDlg();
+  else if(a==='pasteClip'){try{navigator.clipboard.readText().then(x=>{fv('imp').value=x},()=>{t.textContent='Cole no campo abaixo'})}catch(err){t.textContent='Cole no campo abaixo'}}
+  else if(a==='pfLink'){const url=location.origin+location.pathname+'#abastecer',txt='Link para lançar os abastecimentos do carro: '+url;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else location.href='https://wa.me/?text='+encodeURIComponent(txt)}
+  else if(a==='mcCopy')mcCopy(t);
+  else if(a==='bkLater'){S.bkSnooze=Date.now()+3*864e5;save();render()}
+  else if(a==='close')close();
+  else if(a==='undo'){if(undoSnap){S=migrate(JSON.parse(undoSnap));save();render();undoSnap=null;$('toast').classList.remove('on')}}
+  else if(a==='del'){if(t.dataset.sure){const msg=onDel(),prev=snap;save();close();render();toast(msg,prev)}else{t.dataset.sure=1;t.textContent='Toque de novo para confirmar'}}
+  else if(a==='dlBackup'){S.lastBackup=Date.now();save();render();download(`backup-meu-carro-${today()}.json`,JSON.stringify(S),'application/json')}
+  else if(a==='copy'){const v=$('bOut').value,no=()=>{t.textContent='Não deu para copiar'};try{navigator.clipboard.writeText(v).then(()=>{t.textContent='Copiado';S.lastBackup=Date.now();save();render()},no)}catch(err){no()}}
+});
+document.addEventListener('change',e=>{
+  if(e.target.name==='date'&&$('dB').contains(e.target))press('.days .btn',null);
+  if(e.target.id==='bFile'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{fv('imp').value=r.result};r.readAsText(e.target.files[0])}
+});
+$('q').addEventListener('input',e=>{query=e.target.value.trim();renderHist()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('ov').hidden)close();else drawer(false)}if(e.key==='Enter'&&(e.target.classList.contains('row')||e.target.classList.contains('plan')))e.target.click()});
+$('dw').addEventListener('click',e=>{if(e.target===$('dw'))drawer(false)});
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))close()});
+$('dlg').addEventListener('submit',e=>{e.preventDefault();if(!onSave)return;const r=onSave();if(r){const prev=snap;save();close();render();toast(r,prev)}});
+
+applyTheme();mon(curKey);save();render();
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+const route=()=>{if(location.hash==='#abastecer'){$('pf').hidden=false;$('ob').hidden=true;pfRender();return true}$('pf').hidden=true;return false};
+window.addEventListener('hashchange',()=>{if(!route()&&!S.onboarded){$('ob').hidden=false;obRender()}});
+if(!route()&&!S.onboarded){$('ob').hidden=false;obRender()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
